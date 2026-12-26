@@ -16,10 +16,10 @@ def icon(g):
     canvas=Image.new('RGBA',(64,64))
     canvas.alpha_composite(pic,(3,5))
     return canvas
-def ear(pic):
+def ear(pic,left=17,top=0):
     a=pic.getchannel('A')
-    for y in range(40):
-        xs=[x for x in range(17,46) if a.getpixel((x,y))>172]
+    for y in range(top,100):
+        xs=[x for x in range(left,46) if a.getpixel((x,y))>172]
         if xs:return (sum(xs)//len(xs),y)
     raise ValueError('No tip')
 def pointer(ix,g,f,live=False):
@@ -38,8 +38,8 @@ def pointer(ix,g,f,live=False):
     def badge(x,y,r=20):
         circ(x,y,r+3,white);circ(x,y,r,ink);circ(x,y,r-4,gold)
     def head(x,y,r):
-        if g==2:
-            m=spr(2,3,0).crop((12,24,77,89))
+        if g>=2:
+            m=spr(g,3,0).crop((12,24,77,89))
             im.alpha_composite(resize(m,r*2),(x-r,y-r))
             return
         m=Image.new('RGBA',(64,64))
@@ -57,7 +57,7 @@ def pointer(ix,g,f,live=False):
         r={3:4,14:8}.get(ix,0)
         if ix==14:f=[0,1,2,2,1,0][f]
         p=spr(g,r,f)
-        x,y=ear(p)
+        x,y=ear(p,4 if g==3 else 17)
         sc=1.02 if ix in (0,3) else .94
         if ix==14:sc=.87
         hx,hy=(18,7) if ix!=14 else (28,7)

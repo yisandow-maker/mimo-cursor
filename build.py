@@ -20,7 +20,7 @@ def main():
     if sys.platform != 'win32':
         parser.error('Windows required. On a Mac, use zsh mac/Build.command.')
     for stage in ('draw', 'pointers', 'ears', 'wand', 'teaser', 'suite', 'textpaw',
-                  'ragdoll', 'loaf', 'facing', 'rag_audit', 'paw_audit', 'preview'):
+                  'ragdoll', 'loaf', 'silver_build', 'facing', 'rag_audit', 'paw_audit', 'preview'):
         run('art/' + stage + '.py')
     run('compile.py')
     if args.test:

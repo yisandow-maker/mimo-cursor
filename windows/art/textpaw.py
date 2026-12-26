@@ -37,7 +37,10 @@ def pose(ginger,down,ix):
     y=76+1.25*bend-(10 if down else 0)+lean*(10 if down else -5)
     x=55-3*lean
     end=102-6*bend-11*reach
-    if rag:tail(82,99,97,107,109,111,113-2*bend,end)
+    if ginger==3:
+        from silver import tail,outline,text_pose
+        tail(82,99,97,107,109,111,113-2*bend,end)
+    elif rag:tail(82,99,97,107,109,111,113-2*bend,end)
     else:stroke(dim,(5.4,2.3),82,101,97,109,115,111,118-2*bend,end)
     if rig.orange:stroke(rig.stripe,2.5,114,end+4,115,end+3,116,end+2,116,end+2)
     angle=(-3-9*gaze+3*reach if not down else 7+7*lean)+bend*2
@@ -45,7 +48,10 @@ def pose(ginger,down,ix):
     py=107-(7 if down else 63)*reach-(22 if down else 9)*sin(pi*reach)
     swipe=0 if twice else mix(k,[(0,0),(21,0),(27,1),(35,0),(47,0)])
     py+=swipe*(4 if down else 10)
-    if rag:
+    if ginger==3:
+        text_pose(x,y,px,py,reach,down,lean,blink,angle)
+        outline()
+    elif rag:
         from plume import torso,reach_arm
         y-=3.6*lean
         x+=1.2*lean

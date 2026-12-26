@@ -12,6 +12,9 @@ def anchor(r,f,g=0):
         # Stabilize the rolling body instead of following the ear around an arc.
         x,y=(44,58) if r==15 else ((26,27) if f<2 else (38,60))
         return x,y
+    if g==3:
+        x,y=ear(b,4,top)
+        return (127-x if rev else x),y
     for y in range(top,90):
         xs=[]
         for x in range(left,right):

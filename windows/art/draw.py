@@ -72,6 +72,8 @@ def head(x,y,angle=0,eye=1,face=0,mouth=0):
     cat.alpha_composite(spin(lay,angle,x,y))
     d=ImageDraw.Draw(cat)
 def arm(x,y,X,Y,c,bend=0,r=6):
+    if fur=='#d0d5db' and c!=accent:
+        c='#dce1e8' if c==dim else '#fffefa'
     if fur=='#d3bda8' and x<=57 and c!=accent:
         c='#eee1d5' if c==dim else '#fffbf4'
     stroke(c,(r+2,r),x,y,x+bend,y+(Y-y)*.4,X+bend*.3,Y-(Y-y)*.22,X,Y)
@@ -134,7 +136,7 @@ def pounce(i,rag,facepic,tail,bib):
     stroke(fur,(15,17),sx,sy,sx+9,sy-4,hx-11,hy-5,hx,hy)
     oval(hx,hy,16+2*low,16,fur)
     stripes(hx-11,hy-14)
-    if rag:oval(hx-6,hy+5,16,10,'#eee0d1')
+    if rag:oval(hx-6,hy+5,16,10,'#eef1f5' if fur=='#d0d5db' else '#eee0d1')
     for j in (-1,1):
         fx=50+j*7-17*low-(26+j)*toes
         fy=103+j*2-(23-3*j)*arc-4*stretch+2*land
@@ -149,11 +151,14 @@ def pounce(i,rag,facepic,tail,bib):
 def pose(row,i,ginger=False,face_right=False,walk_length=0):
     global cat,d,orange,fur,dim,accent,rim,stripe
     from plume import tail,bib,outline,head as fluffy
-    rag=ginger==2
+    rag=ginger in (2,3)
+    if ginger==3:
+        from silver import tail,bib,outline,head as fluffy
     facepic=fluffy if rag else head
     orange=ginger==1
     fur,dim,accent,rim=('#f49a41','#d3752f','#df7c33','#fff3d1') if orange else ('#0c0b10','#07070a','#232127','#f6d184')
     if rag:fur,dim,accent='#d3bda8','#b6a097','#887368'
+    if ginger==3:fur,dim,accent='#d0d5db','#a3aaba','#737887'
     stripe='#ba5a24'
     cat=blank();d=ImageDraw.Draw(cat)
     t=i/12;a=t*tau;s=sin(a);c=cos(a);eye=1;ang=0;face=.15
@@ -182,7 +187,8 @@ def pose(row,i,ginger=False,face_right=False,walk_length=0):
         facepic(x,y,3+s*2+9*k-6*up,0 if k>.65 else 1,.88)
     elif row==15:
         oval(65,78,30,27,fur)
-        stroke(dim,4,89,78,95,99,68,110,49,96)
+        if ginger==3:tail(89,78,95,99,68,110,49,96)
+        else:stroke(dim,4,89,78,95,99,68,110,49,96)
         stripes(62,53)
         facepic(51,87,20,1,.25)
         cat=cat.rotate(360*t,Image.Resampling.BICUBIC,center=pt(63,77),translate=pt(0,-6*max(0,s))) if rag else spin(cat,360*t,63,77)
@@ -246,7 +252,7 @@ def pose(row,i,ginger=False,face_right=False,walk_length=0):
         oval(bx-2,by,23+running*5,16,fur)
         fill(fur,41,60+22*reach+h,54,64+19*reach+h,63,by-16,73,by-16,94,by-13,89,by+13,77,by+14,55,by+15+10*reach,36,by+17+13*reach,41,60+22*reach+h)
         stripes(bx-3,by-14)
-        if rag:oval(bx-3,by+5,19,11,"#eee0d1")
+        if rag:oval(bx-3,by+5,19,11,"#eef1f5" if ginger==3 else "#eee0d1")
         for j in [-1,1]:
             X=50+j*7+step*j*(18 if running else 11)-(8*abs(s) if running else 0)
             Y=feet+j*2-max(0,-j*c)*(12*walking+14*running)+min(0,h)-6*running

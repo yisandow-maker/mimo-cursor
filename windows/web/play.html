@@ -7,7 +7,7 @@ header,nav,.bar,.switch,button,.brand{display:flex;align-items:center}header,.ba
 nav,.switch{border-radius:25px;padding:4px;background:#eae9e6;gap:2px}
 button{font:inherit;font-size:14px;background:transparent;cursor:pointer;justify-content:center;border:none;border-radius:22px;color:inherit;padding:9px 19px;white-space:nowrap;gap:8px}
 button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1px 4px #211c1011;font-weight:600}
-.switch i{display:block;width:14px;height:14px;border-radius:100%;background:#17161b}.switch button:nth-child(2) i{background:#f49a41}.switch button:last-child i{background:linear-gradient(130deg,#66534e 30%,#e3ccaf 31% 60%,white 61%);border:1px solid #a58d7c}
+.switch i{display:block;width:14px;height:14px;border-radius:100%;background:#17161b}.switch button:nth-child(2) i{background:#f49a41}.switch button:nth-child(4) i{background:linear-gradient(135deg,#fff 12%,#dce0e7 55%,#858999);border:1px solid #848694}.switch button:nth-child(3) i{background:linear-gradient(130deg,#66534e 30%,#e3ccaf 31% 60%,white 61%);border:1px solid #a58d7c}
 #field{height:clamp(310px,49vh,590px);position:relative;touch-action:none;user-select:none;cursor:none}
 #field *{cursor:none}.file{position:absolute;text-align:center;font:14px "Segoe UI",sans-serif}.file svg{display:block;width:52px;margin:0 auto 5px;filter:drop-shadow(0 2px 2px #0001)}
 #yarn{position:absolute;left:24%;top:51%;width:76px;filter:drop-shadow(2px 4px 2px #0002);transform:translate(-50%,-45%)}#kitty{width:128px;position:absolute;top:0;left:0;pointer-events:none;z-index:2}#tip{position:absolute;width:8px;height:8px;background:#ffbc28;box-shadow:0 0 0 1.5px #1d1b20,0 0 0 3px white;border-radius:50%;transform:translate(-50%,-50%);display:none;pointer-events:none;z-index:3}
@@ -30,7 +30,7 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 <main><header>
 <div class="brand"><svg viewBox="0 0 46 46"><path d="M32 34 Q43 47 44 35" fill="none" stroke="#101017" stroke-width="5" stroke-linecap="round"/><path fill="#101017" d="M4 25 2 6Q2 1 6 4L19 15H26L36 8Q39 6 39 10L38 29Q37 39 21 39Q5 39 4 25"/><g fill="none" stroke="#f7cb73" stroke-width="2.5"><circle cx="14" cy="26" r="4.3"/><circle cx="27" cy="26" r="4.3"/></g></svg>Mimo</div>
 <nav><button class="on">游乐场</button><button>动作图鉴</button><button>使用说明</button><button>指针图鉴</button></nav>
-<div class="switch"><button><i></i>黑猫</button><button><i></i>橘猫</button><button class="on"><i></i>布偶</button></div></header>
+<div class="switch"><button><i></i>黑猫</button><button><i></i>橘猫</button><button><i></i>布偶</button><button class="on"><i></i>银渐层</button></div></header>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="page" viewBox="0 0 54 70"><path d="M2 2H35L52 19V68H2Z" fill="white" stroke="#cccac7"/><path d="M35 2V19H52" fill="#f1f0ee" stroke="#cccac7"/><path d="M10 27H44 M10 33H44 M10 39H44 M10 45H32" stroke="#c8c6c3" stroke-width="1.6"/><text x="27" y="61" fill="#888" font-size="10" text-anchor="middle">TXT</text></symbol></defs></svg>
 <div id="field">
 <div class="file" style="left:10%;top:16%"><svg viewBox="0 0 54 70"><use href="#page"/></svg>meow.txt</div>
@@ -48,17 +48,18 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 <img src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
 </section>
 <section id="guide" hidden>
+<h2>银渐层的两个小把戏</h2><p>打开「动作图鉴」看看「猫碗举爪」和「回头瞪你」。银渐层静止满 30 秒会随机挑一个动作，各有 40% 的机会，剩下 20% 继续睡。动一下鼠标就能唤醒它。</p>
 <h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。猫咪会压低身子，扭两下屁股，蹬腿扑向逗猫棒。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
 <h2>在这里试一试</h2><p>移动越快，猫跑得越快。点击点在逗猫棒左上方的金色圆珠中心，可以勾选「只显示逗猫棒」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖毛线球，或点两张纸看看。停下 13 秒，小猫会睡着。音量按钮只演示喵叫动画。</p>
 <h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
-<h2>直接用猫咪当系统指针</h2><p>右键托盘图标，选择「添加四套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Wand、Mimo - Ink、Mimo - Ginger 或 Mimo - Ragdoll 2，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，三只猫的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
+<h2>直接用猫咪当系统指针</h2><p>右键托盘图标，选择「添加五套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Wand、Mimo - Ink、Mimo - Ginger、Mimo - Ragdoll 2 或 Mimo - Silver，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，四只猫的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
 <script>
 const $=s=>document.querySelector(s), field=$('#field'),cat=$('#kitty'),ball=$('#yarn'),tip=$('#tip'),grid=$('#grid'),statusEl=$('#status');
-const sheets=['@INK@','@GINGER@','@RAG@'].map(b=>{let im=new Image;im.src='data:image/png;base64,'+b;return im});
+const sheets=['@INK@','@GINGER@','@RAG@','@SILVER@'].map(b=>{let im=new Image;im.src='data:image/png;base64,'+b;return im});
 const names=['待机','走路','奔跑','坐下','加载','趴下','睡觉','醒来','左爪','右爪','双爪','转圈摔倒','呼噜转身','伸懒腰','喵一声','打滚','钻纸箱','摊开晒肚皮'],ms=[192,66,40,170,78,83,165,53,37,37,39,75,90,96,95,42,160,160], demo=[1,8,9,10,13,4,15,14,12,11,6,0],captions=['移动','左键','右键','中键','拖动毛线球','加载','滚轮','音量','轻轻摇晃','用力摇晃','休息','换成橘猫'];
-let skin=2,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
+let skin=3,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
 // Replay the same bounded, distance-indexed cursor history as Trail.cs.
 const signs=new Image;signs.src='data:image/png;base64,@FACING@';
 const leaps=new Image;leaps.src='data:image/png;base64,@POUNCE@';
@@ -240,20 +241,24 @@ function paint(el,r,f,g=skin,mirror=false){
  const im=r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
  if(letter){r=g*2+(r===14?1:0);mirror=false}
  else if(r>=62)r=g*5+r-62;
- else if(r>=50)r=6+g*12+r-50;
+ else if(r>=50)r=8+g*12+r-50;
  let ctx=el.getContext('2d');ctx.clearRect(0,0,128,128);ctx.save();if(mirror){ctx.translate(128,0);ctx.scale(-1,1)}ctx.drawImage(im,128*f,128*r,128,128,0,0,128,128);ctx.restore();el.key=key;
 }
-function choose(r,now){row=r;start=now;statusEl.textContent=names[r]}
+function actionName(r){
+ if(skin===3&&(r===16||r===17))return r===16?'猫碗举爪':'回头瞪你';
+ return names[r];
+}
+function choose(r,now){row=r;start=now;statusEl.textContent=actionName(r)}
 let picked=false,leaving=-1,skip=0;
 function play(r,duration){picked=false;leaving=-1;last=performance.now();choose(r,last);until=last+(duration||ms[r]*12)}
 function color(g){skin=g;document.querySelectorAll('.switch button').forEach((b,i)=>b.classList.toggle('on',i===skin));build();play(12)}
 function build(){
  field.hidden=tab!==0;$('.bar').hidden=tab!==0;grid.hidden=tab>=2;$('#guide').hidden=tab!==2;$('#catalog').hidden=tab!==3;
  grid.classList.toggle('all',tab===1);grid.replaceChildren();buttons=[];
- (tab===1?names.slice(0,skin===2?18:16).map((_,i)=>i).concat(18):demo).forEach((r,i)=>{
+ (tab===1?names.slice(0,skin>=2?18:16).map((_,i)=>i).concat(18):demo).forEach((r,i)=>{
  let b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span');cv.width=cv.height=128;
- label.textContent=tab===1?names[r]:i===11?['换成橘猫','换成布偶','换成黑猫'][skin]:captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
- b.onclick=()=>{if(tab===1){item.t=performance.now();return}if(i===11)return color((skin+1)%3);reverse=false;play(r,r===6?3400:0)};
+ label.textContent=tab===1?actionName(r):i===11?['换成橘猫','换成布偶','换成银渐层','换成黑猫'][skin]:captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
+ b.onclick=()=>{if(tab===1){item.t=performance.now();return}if(i===11)return color((skin+1)%sheets.length);reverse=false;play(r,r===6?3400:0)};
  b.onmouseenter=()=>{item.t=performance.now()};
  });
 }
@@ -264,7 +269,7 @@ function pointer(e){
  if(auto||!inside)path=follower();
  x=Math.min(1,Math.max(0,X/box.width));y=Math.min(1,Math.max(0,Y/box.height));tip.style.left=x*100+'%';tip.style.top=y*100+'%';tip.style.display='block';
  if(drag){ball.style.left=Math.min(box.width-42,Math.max(42,X))+'px';ball.style.top=Math.min(box.height-54,Math.max(46,Y))+'px';play(13,420)}
- else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=row===16?'爬出纸箱':'翻身起来'}
+ else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=skin===3?(row===16?'跳出猫碗':'转过身来'):(row===16?'爬出纸箱':'翻身起来')}
  else if(row===6||row===5)play(7);
  picked=false;
  if(inside&&Math.abs(dx)>2){let sign=Math.sign(dx);
@@ -288,7 +293,7 @@ function playCursor(el,sequence,hot,now,period){
  if(el.step===i)return;
  el.step=i;el.style.cursor='url("data:image/png;base64,'+lives[sequence][i]+'") '+hot+',auto';
 }
-const fieldText=$('#probe input'),pat=$('#pat'),patSheets=['@PAW0@','@PAW1@','@PAW2@'].map(s=>{let im=new Image;im.src='data:image/png;base64,'+s;return im});
+const fieldText=$('#probe input'),pat=$('#pat'),patSheets=['@PAW0@','@PAW1@','@PAW2@','@PAW3@'].map(s=>{let im=new Image;im.src='data:image/png;base64,'+s;return im});
 let inText=false,heldAt=null,patTime=0,patX=0,patY=0,clickPat=false,tracked=false;
 function positionPaw(e){
 
@@ -332,7 +337,7 @@ function tick(now){
  if(!tab){
  let idle=now-last;
  if(leaving>=0 && skip+Math.floor((now-leaving)/26)>=12){leaving=-1;choose(0,now)}
- if(skin===2&&!drag&&!picked&&idle>=30000&&now>=until){
+ if(skin>=2&&!drag&&!picked&&idle>=30000&&now>=until){
    picked=true;const draw=Math.random();
    if(draw<.8)choose(draw<.4?16:17,now);
  }
@@ -376,7 +381,7 @@ function tick(now){
     const dt=t<0?700:Math.max(0,now-t);
     const phase=dt<624?2:dt>=2544&&dt<2856?4:0;
     paint(cv,r+8+phase,phase===2?Math.floor(dt/52):phase===4?Math.floor((dt-2544)/26):Math.floor(Math.max(0,dt-624)/160)%12);
- }else paint(cv,r,f,other?(skin+1)%3:skin);b.classList.toggle('active',!tab&&!other&&row===r)});
+ }else paint(cv,r,f,other?(skin+1)%sheets.length:skin);b.classList.toggle('active',!tab&&!other&&row===r)});
 }
 build();requestAnimationFrame(tick);
 </script></html>

@@ -205,13 +205,13 @@ sealed class Ear:IDisposable {
     static byte[] ReadAnchors(){
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("ears.bin"))
         using(var r=new BinaryReader(s)){
-            var a=r.ReadBytes(768);
-            if(a.Length!=768)throw new InvalidDataException();
+            var a=r.ReadBytes(1152);
+            if(a.Length!=1152)throw new InvalidDataException();
             return a;
         }
     }
-    public static Point Anchor(int r,int f,bool flip,int n,bool rag=false){
-        int i=(r*12+f)*2+(rag?384:0);
+    public static Point Anchor(int r,int f,bool flip,int n,int skin=0){
+        int i=(r*12+f)*2+(skin>=2?(skin-1)*384:0);
         int x=flip?127-ears[i]:ears[i];
         return new Point((int)((x+.5)*n/128),(int)((ears[i+1]+.5)*n/128));
     }
@@ -287,8 +287,8 @@ sealed class Ear:IDisposable {
             if(!a.Apply(4)||!a.Apply(3))throw new InvalidOperationException();
             a.Restore();if(a.Applied||a.swaps!=91||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
         }
-        foreach(bool rag in new[]{false,true})for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
-            var p=Anchor(i/12,i%12,false,n,rag);var q=Anchor(i/12,i%12,true,n,rag);
+        for(int skin=0;skin<4;skin++)for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
+            var p=Anchor(i/12,i%12,false,n,skin);var q=Anchor(i/12,i%12,true,n,skin);
             if(Math.Abs(p.X+q.X-n)>1||p.Y!=q.Y||p.Y<1||p.Y>=n)throw new InvalidDataException();
         }
     }

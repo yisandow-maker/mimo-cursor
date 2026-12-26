@@ -8,4 +8,4 @@ if test.returncode:
     print(test.returncode,test.stderr.decode('utf-8','replace'))
     raise SystemExit(1)
 print((root/'work'/'windows'/'cadence.txt').read_text(encoding='utf-8-sig'))
-print("PASS: 17 cursor roles, resize and move visibility across four companion modes, restore, motion, 68 resources, text input, edge cases, rest, 90 slow walks, flicks, turns, 18 pounces, cooldown, interruption and 2340 hidden render cases including all 180 pounce frames.")
+print("PASS: 17 cursor roles, resize and move visibility across four companion modes, restore, motion, 85 resources, text input, edge cases, rest, 90 slow walks, flicks, turns, 18 pounces, cooldown, interruption and 3264 hidden render cases including all 240 pounce frames.")

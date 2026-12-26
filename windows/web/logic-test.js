@@ -12,7 +12,7 @@ class El{
  getBoundingClientRect(){return {width:880,height:420,left:0,top:0}}
  getContext(){return {clearRect(){},save(){},scale(){},translate(){},restore(){},drawImage(img,x,y){assert(x>=0&&x<1536&&y>=0&&y<img.height)}}}
 }
-let el={},nav=[new El,new El,new El,new El],colors=[new El,new El,new El];
+let el={},nav=[new El,new El,new El,new El],colors=[new El,new El,new El,new El];
 const doc={documentElement:{clientWidth:1200,clientHeight:780},querySelector(s){return el[s]??=new El},querySelectorAll(s){return s.startsWith('nav')?nav:colors},createElement(){return new El}}
 const script=fs.readFileSync(__dirname+'/../../work/windows/play.js','utf8');
 doc.querySelector('#status').textContent=fs.readFileSync(__dirname+'/play.html','utf8').match(/id="status">([^<]*)</)[1];
@@ -101,7 +101,18 @@ tick(70315,'待机');draw=.5;tick(100000,'摊开晒肚皮')
 tick(100208);stage.onpointermove(e);tick(100209,'翻身起来');assert(el['#kitty'].key.startsWith('29/7/'))
 tick(100600,'待机');draw=.95;tick(130210,'睡觉');draw=.5;tick(195000,'睡觉')
 stage.onpointermove(e);tick(225000,'摊开晒肚皮');stage.onpointerdown({...e,button:0});tick(225001,'左爪')
-for(let g=0;g<3;g++){
+colors[3].onclick();nav[1].onclick();tick(time+200)
+assert.equal(grid.children.length,19)
+assert.equal(grid.children[16].children[1].textContent,'猫碗举爪')
+assert.equal(grid.children[17].children[1].textContent,'回头瞪你')
+nav[3].onclick();box.onpointerleave();box.onpointerenter(e);tick(time+1080)
+assert.equal(pat.key,'3-44');box.onpointerleave()
+for(const [ticket,name,exit] of [[.2,'猫碗举爪','跳出猫碗'],[.65,'回头瞪你','转过身来']]){
+ nav[0].onclick();draw=ticket;tick(time+29999,'睡觉');tick(time+1,name)
+ tick(time+624,name);assert(el['#kitty'].key.includes('/3/'))
+ stage.onpointermove(e);tick(time+1,exit);tick(time+315,'待机')
+}
+for(let g=0;g<4;g++){
  nav[0].onclick();colors[g].onclick();tick(time+1500);
  let X=240,Y=128;
  function step(dx,dy){
@@ -163,4 +174,4 @@ for(let g=0;g<3;g++){
  }
  assert(Math.abs(previous-81)<2)
 }
-console.log('PASS: 3 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box & belly, three cats, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')
+console.log('PASS: 4 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box, belly, bowl & glare, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')
