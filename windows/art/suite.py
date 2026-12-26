@@ -1,4 +1,4 @@
-"""Render all 17 Windows roles for the Mimo Live wand or Fetch ball, then verify four native sizes and a fixed hotspot for every step."""
+"""Render all 17 Windows roles for the Mimo Live wand or plush rabbit, then verify four native sizes and a fixed hotspot for every step."""
 from teaser import make,ink,gold,warm
 from pointers import *
 from math import pi,sin,cos
@@ -81,7 +81,7 @@ def build(dog=False):
         p=folder/file(ix)
         p.write_bytes(ani(frames,rates[ix]) if ix in rates else frames[0])
         if dog and ix in (0,14):
-            (work/('Ball.cur' if ix==0 else 'DogLink.cur')).write_bytes(frames[0])
+            (work/('Plush.cur' if ix==0 else 'DogLink.cur')).write_bytes(frames[0])
         pictures[ix]=[resize(v,74) for v in raw]
 
         for j,v in enumerate(raw):

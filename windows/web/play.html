@@ -30,7 +30,7 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 .switch button{padding:9px 11px}
 .switch button:nth-child(5) i{background:linear-gradient(150deg,#454651 57%,#fff9ed 58% 77%,#ef8377 78%)}
 @media(max-width:560px){.switch button{padding:7px;font-size:12px;gap:3px}.switch i{width:10px;height:10px}}
-body.dog #field{cursor:url("data:image/png;base64,@BALL@") 5 5,auto}
+body.dog #field{cursor:url("data:image/png;base64,@TOYTIP@") 5 5,auto}
 body.dog #probe input{cursor:url("data:image/png;base64,@BONE@") 16 16,text}
 body.dog .catOnly,body:not(.dog) .dogOnly,body.dog #catalog .catOnly,body:not(.dog) #catalog .dogOnly{display:none}
 </style>
@@ -43,30 +43,27 @@ body.dog .catOnly,body:not(.dog) .dogOnly,body.dog #catalog .catOnly,body:not(.d
 <div class="file" style="left:10%;top:16%"><svg viewBox="0 0 54 70"><use href="#page"/></svg><span class="catOnly">meow.txt</span><span class="dogOnly">woof.txt</span></div>
 <div class="file" style="right:9%;top:8%"><svg viewBox="0 0 54 70"><use href="#page"/></svg>nap.txt</div>
 <svg id="yarn" viewBox="0 0 80 94">
-<g class="dogOnly" transform="rotate(28 40 39)">
-<circle cx="40" cy="39" r="34" fill="#ff7943" stroke="white" stroke-width="3"/>
-<path d="M16 17 Q38 39 16 61 M64 17 Q42 39 64 61" fill="none" stroke="#fff4df" stroke-width="5"/>
-<circle cx="30" cy="23" r="4" fill="#ffe4a2"/></g>
+<image class="dogOnly" x="-12" y="0" width="104" height="104" href="data:image/png;base64,@PLUSH@"/>
 <g class="catOnly">
 <path d="M21 60Q5 69 33 70T42 80Q36 87 52 89" fill="none" stroke="white" stroke-width="9" stroke-linecap="round"/>
 <path d="M21 60Q5 69 33 70T42 80Q36 87 52 89" fill="none" stroke="#e7ad30" stroke-width="4" stroke-linecap="round"/>
 <circle cx="39" cy="36" r="33" fill="#f7c74b" stroke="white" stroke-width="3"/>
 <g fill="none" stroke="#c99122" stroke-width="2.5" stroke-linecap="round"><path d="M16 19 Q38 14 53 24 M12 25Q33 20 53 30 M10 31Q32 26 52 36 M10 37Q32 32 50 42 M11 43 Q31 38 46 48 M15 49 Q32 45 41 53 M47 9 Q65 27 41 54 M56 13Q70 32 46 57 M65 23Q71 41 53 57 M38 9 Q34 10 30 15 M45 12L40 17 M25 49Q26 56 34 64 M32 49 Q35 59 43 64 M39 53 Q44 61 52 61"/></g></g></svg>
 <canvas id="kitty" width="128" height="128"></canvas><i id="tip"></i></div>
-<div class="bar"><b><i class="dot"></i><span id="status">待机</span></b><span class="dogOnly">用网球左上角的箭头点击。滚轮向上往左追，向下往右追。</span><span class="catOnly">用逗猫棒左上角的金色圆珠点击，试着拖动毛线球。</span><label>跟随距离 <select id="gap"><option value="0.55">近一些</option><option selected value="1">适中</option><option value="1.55">远一些</option></select></label><label><input type="checkbox" id="showTip"> 只显示指针</label></div>
+<div class="bar"><b><i class="dot"></i><span id="status">待机</span></b><span class="dogOnly">用公仔左上角的箭头点击。滚轮向上往左追，向下往右追。</span><span class="catOnly">用逗猫棒左上角的金色圆珠点击，试着拖动毛线球。</span><label>跟随距离 <select id="gap"><option value="0.55">近一些</option><option selected value="1">适中</option><option value="1.55">远一些</option></select></label><label><input type="checkbox" id="showTip"> 只显示指针</label></div>
 <div id="grid"></div>
 <section id="catalog" hidden>
 <div id="probe"><input value="停一停，等伙伴来扒拉" aria-label="文本选择测试"><button id="paw">链接选择</button><button id="loading">后台工作</button><button id="waiting">忙</button></div>
-<img class="dogOnly" src="data:image/gif;base64,@FETCHGALLERY@" alt="雪纳瑞网球指针的 17 种状态">
+<img class="dogOnly" src="data:image/gif;base64,@FETCHGALLERY@" alt="雪纳瑞公仔指针的 17 种状态">
 <img class="catOnly" src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
 </section>
 <section id="guide" hidden>
-<h2>雪纳瑞的小把戏</h2><p>上下滚动滚轮，看它向左、向右追尾巴。静止满 30 秒后，「鼻尖顶球」和「歪头听声」各有 40% 的机会出现，剩下 20% 继续睡。也可以在动作图鉴里点播。听声是动画，不使用麦克风。</p>
+<h2>雪纳瑞的小把戏</h2><p>上下滚动滚轮，看它向左、向右追尾巴。静止约 12 秒，它会把小兔扒进窝里，抱着睡觉。静止满 30 秒后，「叼公仔邀你抢」和「歪头听声」各有 40% 的机会出现，剩下 20% 继续睡。也可以在动作图鉴里点播。听声是动画，不使用麦克风。</p>
 <h2>银渐层的两个小把戏</h2><p>打开「动作图鉴」看看「猫碗举爪」和「舔鸡腿」。银渐层静止满 30 秒会随机挑一个动作，各有 40% 的机会，剩下 20% 继续睡。动一下鼠标就能唤醒它。</p>
 <h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。伙伴会压低身子，扭两下屁股，蹬腿扑向玩具。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
-<h2>在这里试一试</h2><p>移动越快，伙伴跑得越快。网球用左上角的箭头点击，逗猫棒用金色圆珠点击，可以勾选「只显示指针」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖球，或点两张纸看看。停下 13 秒，伙伴会睡着。音量按钮只演示叫声动画。</p>
-<h2>在桌面上跟随</h2><p>移动时伙伴会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到伙伴伸爪试探。雪纳瑞配网球，四只猫配逗猫棒，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的伙伴图标换伙伴，右键可调大小、暂停或退出。桌面版不会在桌面放置玩具和文档。</p>
-<h2>直接用伙伴当系统指针</h2><p>右键托盘图标，选择「添加七套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Fetch（网球）、Mimo - Wand、Mimo - Ink、Mimo - Ginger、Mimo - Ragdoll 2、Mimo - Silver 或 Mimo - Schnauzer，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，五只伙伴的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
+<h2>在这里试一试</h2><p>移动越快，伙伴跑得越快。公仔用左上角的箭头点击，逗猫棒用金色圆珠点击，可以勾选「只显示指针」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖公仔或毛线球，或点两张纸看看。停下 13 秒，伙伴会睡着。音量按钮只演示叫声动画。</p>
+<h2>在桌面上跟随</h2><p>移动时伙伴会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到伙伴伸爪试探。雪纳瑞配公仔，四只猫配逗猫棒，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的伙伴图标换伙伴，右键可调大小、暂停或退出。桌面版不会在桌面放置玩具和文档。</p>
+<h2>直接用伙伴当系统指针</h2><p>右键托盘图标，选择「添加七套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Plush（公仔）、Mimo - Wand、Mimo - Ink、Mimo - Ginger、Mimo - Ragdoll 2、Mimo - Silver 或 Mimo - Schnauzer，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，五只伙伴的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
 <script>
@@ -76,6 +73,7 @@ const names=['待机','走路','奔跑','坐下','加载','趴下','睡觉','醒
 let skin=4,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
 // Replay the same bounded, distance-indexed cursor history as Trail.cs.
 const signs=new Image;signs.src='data:image/png;base64,@FACING@';
+const tug=new Image;tug.src='data:image/png;base64,@TUG@';
 const chase=new Image;chase.src='data:image/png;base64,@TURN@';
 const leaps=new Image;leaps.src='data:image/png;base64,@POUNCE@';
 names.push('扭屁股扑击');ms.push(80);
@@ -253,15 +251,20 @@ function follower(){
 let path=follower(),textPath=follower();
 function paint(el,r,f,g=skin,mirror=false){
  const letter=mirror&&(r===6||r===14);
- const im=r>=67?chase:r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
+ const im=r>=71?tug:r>=67?chase:r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
  if(letter){r=g*2+(r===14?1:0);mirror=false}
+ else if(r>=71)r-=71;
  else if(r>=67)r-=67;
  else if(r>=62)r=g*5+r-62;
  else if(r>=50)r=10+g*12+r-50;
  let ctx=el.getContext('2d');ctx.clearRect(0,0,128,128);ctx.save();if(mirror){ctx.translate(128,0);ctx.scale(-1,1)}ctx.drawImage(im,128*f,128*r,128,128,0,0,128,128);ctx.restore();el.key=key;
 }
+function playTug(el,elapsed,mirror=false){
+ const k=Math.floor(Math.max(0,elapsed)/40)%48;
+ paint(el,71+Math.floor(k/12),k%12,4,mirror);
+}
 function actionName(r){
- if(skin===4)return ({12:'开心摇尾',14:'汪一声',15:'追尾巴',16:'鼻尖顶球',17:'歪头听声'})[r]||names[r];
+ if(skin===4)return ({5:'扒公仔进窝',6:'抱公仔睡觉',12:'开心摇尾',14:'汪一声',15:'追尾巴',16:'叼公仔邀你抢',17:'歪头听声'})[r]||names[r];
  if(skin===3&&(r===16||r===17))return r===16?'猫碗举爪':'舔鸡腿';
  return names[r];
 }
@@ -277,7 +280,7 @@ function build(){
  grid.classList.toggle('all',tab===1);grid.replaceChildren();buttons=[];
  (tab===1?names.slice(0,skin>=2?18:16).map((_,i)=>i).concat(18):demo).forEach((r,i)=>{
  let b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span');cv.width=cv.height=128;
- label.textContent=tab===1?actionName(r):i===11?['换成橘猫','换成布偶','换成银渐层','换成雪纳瑞','换成黑猫'][skin]:skin===4&&r===13?"拖动网球":skin===4&&r===15?"滚轮追尾巴":captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
+ label.textContent=tab===1?actionName(r):i===11?['换成橘猫','换成布偶','换成银渐层','换成雪纳瑞','换成黑猫'][skin]:skin===4&&r===13?"拖动公仔":skin===4&&r===15?"滚轮追尾巴":captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
  b.onclick=()=>{if(tab===1){item.t=performance.now();return}if(i===11)return color((skin+1)%sheets.length);reverse=false;play(r,r===6?3400:0)};
  b.onmouseenter=()=>{item.t=performance.now()};
  });
@@ -289,7 +292,7 @@ function pointer(e){
  if(auto||!inside)path=follower();
  x=Math.min(1,Math.max(0,X/box.width));y=Math.min(1,Math.max(0,Y/box.height));tip.style.left=x*100+'%';tip.style.top=y*100+'%';tip.style.display='block';
  if(drag){ball.style.left=Math.min(box.width-42,Math.max(42,X))+'px';ball.style.top=Math.min(box.height-54,Math.max(46,Y))+'px';play(13,420)}
- else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=skin===4?(row===16?'放下球':'竖起耳朵'):skin===3?(row===16?'跳出猫碗':'放下后腿'):(row===16?'爬出纸箱':'翻身起来')}
+ else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=skin===4?(row===16?'放下公仔':'竖起耳朵'):skin===3?(row===16?'跳出猫碗':'放下后腿'):(row===16?'爬出纸箱':'翻身起来')}
  else if(row===6||row===5)play(7);
  picked=false;
  if(inside&&Math.abs(dx)>2){let sign=Math.sign(dx);
@@ -388,7 +391,8 @@ function tick(now){
    const age=now-start,exit=leaving>=0;
    const r=row+8+(exit?4:age<624?2:0);
    const k=exit?skip+Math.floor((now-leaving)/26):age<624?Math.floor(age/52):Math.floor((age-624)/160)%12;
-   paint(cat,r,k,skin,flip);
+   if(skin===4&&r===24)playTug(cat,age-624,flip);
+   else paint(cat,r,k,skin,flip);
  }else if(!auto&&row<=2&&now>=until){
    const phase=at.phase;
    if(at.hunt>=0){
@@ -418,9 +422,10 @@ function tick(now){
     const k=Math.min(59,Math.floor((Math.max(0,t<0?now:now-t)%1650)/16));
     paint(cv,62+Math.floor(k/12),k%12,skin);
  }else if(r>=16){
-    const dt=t<0?700:Math.max(0,now-t);
+    const dt=t<0?(skin===4&&r===16?624+now%1920:700):Math.max(0,now-t);
     const phase=dt<624?2:dt>=2544&&dt<2856?4:0;
-    paint(cv,r+8+phase,phase===2?Math.floor(dt/52):phase===4?Math.floor((dt-2544)/26):Math.floor(Math.max(0,dt-624)/160)%12);
+    if(skin===4&&r===16&&phase===0)playTug(cv,dt-624);
+    else paint(cv,r+8+phase,phase===2?Math.floor(dt/52):phase===4?Math.floor((dt-2544)/26):Math.floor(Math.max(0,dt-624)/160)%12);
  }else paint(cv,r,f,other?(skin+1)%sheets.length:skin);b.classList.toggle('active',!tab&&!other&&row===r)});
 }
 build();requestAnimationFrame(tick);

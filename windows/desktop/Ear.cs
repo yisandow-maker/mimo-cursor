@@ -146,7 +146,7 @@ sealed class Ear:IDisposable {
                 string file=names[i];
                 if(which==4&&i==0)file="Wand.cur";
                 if(which==4&&i==14)file="Link.cur";
-                if(which==6&&i==0)file="Ball.cur";
+                if(which==6&&i==0)file="Plush.cur";
                 if(which==6&&i==14)file="DogLink.cur";
                 handles[i]=set?Wand(WandSize,file,which>=5):Make(which);
                 if(saved[i]==IntPtr.Zero){

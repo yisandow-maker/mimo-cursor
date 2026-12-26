@@ -7,8 +7,9 @@ html=(Path(__file__).resolve().parents[1]/'web'/'play.html').read_text(encoding=
 import json
 def embed(p):return base64.b64encode(p.read_bytes()).decode()
 html=html.replace('@VERSION@',VERSION)
+html=html.replace('@PLUSH@',embed(work/'plush.png')).replace('@TUG@',embed(work/'tug.png'))
 html=html.replace('@TURN@',embed(work/'turn.png')).replace('@FETCHGALLERY@',embed(out/'预览'/'Mimo-Fetch.gif'))
-html=html.replace('@BONE@',embed(work/'fetch5-0.png')).replace('@BALL@',embed(work/'fetch0-0.png'))
+html=html.replace('@BONE@',embed(work/'fetch5-0.png')).replace('@TOYTIP@',embed(work/'fetch0-0.png'))
 html=html.replace('/*FETCH_FRAMES*/[]',json.dumps([[embed(work/f'fetch{r}-{k}.png') for k in range(24)] for r in [0,14,2,3]]))
 html=html.replace('@POUNCE@',embed(work/'pounce.png')).replace('@FACING@',embed(work/'facing.png')).replace('@WAND@',embed(work/'live0-0.png')).replace('@TEXT@',embed(work/'live5-0.png')).replace('@GALLERY@',embed(out/'预览'/'Mimo-Live.gif'))
 html=html.replace('/*LIVE_FRAMES*/[]',json.dumps([[embed(work/f'live{r}-{k}.png') for k in range(24)] for r in [0,14,2,3]]))

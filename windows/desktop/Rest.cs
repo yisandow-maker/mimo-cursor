@@ -14,7 +14,7 @@ sealed class Rest {
     public void Preview(long t,int type){
         Reset(t);choice=type;began=t;demoUntil=t+4600;
     }
-    public bool Step(long t,bool moved,bool enabled,int ticket=-1){
+    public bool Step(long t,bool moved,bool enabled,int ticket=-1,bool dog=false){
         if(!enabled){Reset(t);return false;}
         if(moved){
             still=t;
@@ -38,6 +38,9 @@ sealed class Rest {
             Row=47+choice;Frame=index;
         }else if(elapsed<12*Enter){
             Row=45+choice;Frame=(int)(elapsed/Enter);
+        }else if(dog&&choice==1){
+            int phase=(int)((elapsed-12*Enter)/40%48);
+            Row=71+phase/12;Frame=phase%12;
         }else{
             Row=43+choice;Frame=(int)((elapsed-12*Enter)/Loop%12);
         }
@@ -46,6 +49,13 @@ sealed class Rest {
     static void Assert(bool ok){if(!ok)throw new InvalidOperationException("Rest timing");}
     public static void Test(){
         var a=new Rest();
+        a.Preview(0,1);
+        for(int k=0;k<96;k++){
+            Assert(a.Step(624+k*40,false,true,-1,true));
+            Assert(a.Row==71+k%48/12&&a.Frame==k%12);
+        }
+        Assert(a.Step(4500,true,true,-1,true)&&a.Row==48);
+        Assert(!a.Step(4812,true,true,-1,true));
         for(int i=0;i<10;i++){
             a.Reset(0);
             Assert(!a.Step(29999,false,true,i));

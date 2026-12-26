@@ -63,7 +63,7 @@ for(const ms of [8,16,32])for(const wand of [false,true]){
 const stage=el['#field'],grid=el['#grid'],ball=el['#yarn'];
 function tick(t,expected){time=t;raf(t);if(expected)assert.equal(el['#status'].textContent,expected)}
 tick(0,'待机');assert(el['#kitty'].key.includes('/4/'));assert.equal(grid.children.length,12);
-tick(3700,'坐下');tick(12100,'趴下');tick(13100,'睡觉')
+tick(3700,'坐下');tick(12100,'扒公仔进窝');tick(13100,'抱公仔睡觉')
 let e={target:stage,clientX:317,clientY:215,preventDefault(){}};
 stage.onpointermove(e);tick(13120,'醒来');
 tick(14000);stage.onpointermove(e);tick(14010,'走路');
@@ -122,17 +122,21 @@ for(const [ticket,name,exit] of [[.2,'猫碗举爪','跳出猫碗'],[.65,'舔鸡
  tick(time+315,'待机')
 }
 colors[4].onclick();nav[1].onclick();tick(time+200)
-for(const [row,name] of [[12,'开心摇尾'],[14,'汪一声'],[16,'鼻尖顶球'],[17,'歪头听声']]){
+for(const [row,name] of [[12,'开心摇尾'],[14,'汪一声'],[16,'叼公仔邀你抢'],[17,'歪头听声']]){
  assert.equal(grid.children[row].children[1].textContent,name)
 }
 nav[3].onclick();box.onpointerenter(e);tick(time+1080)
 assert.equal(pat.key,'4-44');box.onpointerleave()
-for(const [ticket,name,exit] of [[.2,'鼻尖顶球','放下球'],[.65,'歪头听声','竖起耳朵']]){
- nav[0].onclick();draw=ticket;tick(time+29999,'睡觉');tick(time+1,name)
+for(const [ticket,name,exit] of [[.2,'叼公仔邀你抢','放下公仔'],[.65,'歪头听声','竖起耳朵']]){
+ nav[0].onclick();draw=ticket;tick(time+29999,'抱公仔睡觉');tick(time+1,name)
  const loop=ticket<.4?24:25
  assert(el['#kitty'].key.startsWith((loop+2)+'/0/4/'))
  tick(time+624,name)
- for(let i=1;i<=12;i++){
+ if(loop===24){
+  for(let i=1;i<=48;i++){
+   tick(time+40,name);assert(el['#kitty'].key.startsWith((71+Math.floor(i%48/12))+'/'+i%12+'/4/'))
+  }
+ }else for(let i=1;i<=12;i++){
   tick(time+160,name);assert(el['#kitty'].key.startsWith(loop+'/'+(i%12)+'/4/'))
  }
  stage.onpointermove(e);tick(time+1,exit)
@@ -211,4 +215,4 @@ for(const deltaY of [-120,120]){
  }
  tick(time+16,'待机');
 }
-console.log('PASS: 5 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box, belly, bowl, hind paw grooming, ball & head tilt, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')
+console.log('PASS: 5 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box, belly, bowl, hind paw grooming, plush tug, sleep & head tilt, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')

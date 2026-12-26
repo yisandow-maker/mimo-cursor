@@ -218,7 +218,7 @@ class Mimo:Form{
     protected override bool ShowWithoutActivation{get{return true;}}
     readonly Stopwatch clock=Stopwatch.StartNew();
     readonly Motion motion=new Motion{dog=true};
-    readonly Bitmap[] sheets=new Bitmap[13];
+    readonly Bitmap[] sheets=new Bitmap[14];
     long huntDemo=-1000;
     readonly TextPaw textPaw=new TextPaw();
     readonly Rest rest=new Rest();
@@ -265,12 +265,12 @@ class Mimo:Form{
         sheets[5]=Sheet("paw-black.png");sheets[6]=Sheet("paw-orange.png");
         sheets[7]=Sheet("paw-ragdoll.png");sheets[8]=Sheet("paw-silver.png");
         sheets[9]=Sheet("paw-schnauzer.png");
-        sheets[10]=Sheet("facing.png");sheets[11]=Sheet("pounce.png");sheets[12]=Sheet("turn.png");
+        sheets[10]=Sheet("facing.png");sheets[11]=Sheet("pounce.png");sheets[12]=Sheet("turn.png");sheets[13]=Sheet("tug.png");
         mem=CreateCompatibleDC(IntPtr.Zero);
         if(test)return;
         prev=Cursor.Position;
         menu=new ContextMenuStrip();
-        foreach(string label in new[]{"动态网球 + 雪纳瑞","仅指针（17 种状态）","耳尖融合","金色定位点","保留原箭头"}){
+        foreach(string label in new[]{"动态公仔 + 雪纳瑞","仅指针（17 种状态）","耳尖融合","金色定位点","保留原箭头"}){
             int ix=new[]{3,4,0,1,2}[display.DropDownItems.Count];
             int index=display.DropDownItems.Count;
             display.DropDownItems.Add(label,null,delegate{SetMode(ix);});
@@ -282,16 +282,16 @@ class Mimo:Form{
         quiet.CheckedChanged+=delegate{motion.calm=quiet.Checked;motion.Play(0,now,1);};
         menu.Items.Add(quiet);
         var cat=new ToolStripMenuItem("切换伙伴");
-        var firstRest=new ToolStripMenuItem("鼻尖顶球");
+        var firstRest=new ToolStripMenuItem("叼公仔邀你抢");
         var secondRest=new ToolStripMenuItem("歪头听声");
         firstRest.Click+=delegate{previewRest=1;};
         secondRest.Click+=delegate{previewRest=2;};
         Action<int> selectCat=delegate(int next){
             skin=next;motion.dog=skin==4;
-            display.DropDownItems[0].Text=motion.dog?"动态网球 + 雪纳瑞":"动态逗猫棒 + 猫咪";
+            display.DropDownItems[0].Text=motion.dog?"动态公仔 + 雪纳瑞":"动态逗猫棒 + 猫咪";
             for(int i=0;i<cat.DropDownItems.Count;i++)((ToolStripMenuItem)cat.DropDownItems[i]).Checked=i==skin;
             firstRest.Visible=secondRest.Visible=skin>=2;
-            firstRest.Text=skin==4?"鼻尖顶球":skin==3?"猫碗举爪":"钻纸箱 · 倒着看你";
+            firstRest.Text=skin==4?"叼公仔邀你抢":skin==3?"猫碗举爪":"钻纸箱 · 倒着看你";
             secondRest.Text=skin==4?"歪头听声":skin==3?"舔鸡腿":"翻身 · 摊开晒肚皮";
             huntDemo=-1000;
             rest.Reset(now);previewRest=0;
@@ -325,7 +325,10 @@ class Mimo:Form{
         menu.Items.Add(spacing);
         var actions=new ToolStripMenuItem("试试动作");
         for(int i=0;i<16;i++){
-            int ix=i;actions.DropDownItems.Add(Motion.names[ix],null,delegate{motion.Play(ix,now);});
+            int ix=i;actions.DropDownItems.Add(Motion.names[ix],null,delegate{
+                rest.Reset(now);previewRest=0;
+                motion.Play(ix,now);
+            });
         }
         actions.DropDownItems.Add("扭屁股扑击",null,delegate{
             rest.Reset(now);previewRest=0;motion.Play(0,now,1);
@@ -334,6 +337,8 @@ class Mimo:Form{
         actions.DropDownItems.Add(firstRest);
         actions.DropDownItems.Add(secondRest);
         actions.DropDownOpening+=delegate{
+            actions.DropDownItems[5].Text=skin==4?"扒公仔进窝":Motion.names[5];
+            actions.DropDownItems[6].Text=skin==4?"抱公仔睡觉":Motion.names[6];
             actions.DropDownItems[12].Text=skin==4?"开心摇尾":Motion.names[12];
             actions.DropDownItems[14].Text=skin==4?"汪一声":Motion.names[14];
             actions.DropDownItems[15].Text=skin==4?"追尾巴":Motion.names[15];
@@ -364,7 +369,7 @@ class Mimo:Form{
     ToolStripMenuItem pause;
     const string schemeKey=@"Control Panel\Cursors\Schemes";
     static string[] roles="Arrow Help AppStarting Wait Crosshair IBeam NWPen No SizeNS SizeWE SizeNWSE SizeNESW SizeAll UpArrow Hand Pin Person".Split(' ');
-    static string[] themeNames={"Mimo - Ink","Mimo - Ginger","Mimo - Wand","Mimo - Ragdoll 2","Mimo - Silver","Mimo - Schnauzer","Mimo - Fetch"};
+    static string[] themeNames={"Mimo - Ink","Mimo - Ginger","Mimo - Wand","Mimo - Ragdoll 2","Mimo - Silver","Mimo - Schnauzer","Mimo - Plush"};
     static void Themes(bool write){
         string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mimo","Pointers-1");
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("themes.zip"))
@@ -372,10 +377,10 @@ class Mimo:Form{
             if(zip.Entries.Count!=85)throw new InvalidDataException();
             using(var live=Assembly.GetExecutingAssembly().GetManifestResourceStream("Live.zip"))
             using(var extra=new ZipArchive(live,ZipArchiveMode.Read))
-            using(var balls=Assembly.GetExecutingAssembly().GetManifestResourceStream("Fetch.zip"))
-            using(var fetch=new ZipArchive(balls,ZipArchiveMode.Read))
+            using(var plush=Assembly.GetExecutingAssembly().GetManifestResourceStream("Fetch.zip"))
+            using(var fetch=new ZipArchive(plush,ZipArchiveMode.Read))
             for(int i=0;i<themeNames.Length;i++){
-                string dir=i==0?"Ink":i==1?"Ginger":i==2?"Wand":i==3?"Ragdoll":i==4?"Silver":i==5?"Schnauzer":"Fetch";
+                string dir=i==0?"Ink":i==1?"Ginger":i==2?"Wand":i==3?"Ragdoll":i==4?"Silver":i==5?"Schnauzer":"Plush";
                 string[] paths=new string[17];
                 for(int j=0;j<17;j++){
                     string file=i==2||i==6?Ear.names[j]:roles[j]+(j==0||j==2||j==3||j==14?".ani":".cur");
@@ -406,7 +411,7 @@ class Mimo:Form{
         }
     }
     void InstallThemes(){
-        if(MessageBox.Show("将网球、逗猫棒、黑猫、橘猫、布偶、银渐层和雪纳瑞保存到当前用户的 %LOCALAPPDATA%\\Mimo\\Pointers-1，添加七套可选方案，并暂停跟随。原有方案保持不变。\n\n在接下来的“指针”页中选择 Mimo - Fetch（动态网球）、Mimo - Wand（动态逗猫棒）、Mimo - Ink（黑猫）、Mimo - Ginger（橘猫）、Mimo - Ragdoll 2（布偶）、Mimo - Silver（银渐层）或 Mimo - Schnauzer（雪纳瑞），点“应用”才会生效。继续吗？","Mimo · 添加 Windows 指针",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
+        if(MessageBox.Show("将公仔、逗猫棒、黑猫、橘猫、布偶、银渐层和雪纳瑞保存到当前用户的 %LOCALAPPDATA%\\Mimo\\Pointers-1，添加七套可选方案，并暂停跟随。原有方案保持不变。\n\n在接下来的“指针”页中选择 Mimo - Plush（动态公仔）、Mimo - Wand（动态逗猫棒）、Mimo - Ink（黑猫）、Mimo - Ginger（橘猫）、Mimo - Ragdoll 2（布偶）、Mimo - Silver（银渐层）或 Mimo - Schnauzer（雪纳瑞），点“应用”才会生效。继续吗？","Mimo · 添加 Windows 指针",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
         try{
             Themes(true);paused=true;pause.Text="继续跟随";
             Process.Start(Path.Combine(Environment.SystemDirectory,"control.exe"),"main.cpl,,1");
@@ -507,7 +512,7 @@ class Mimo:Form{
             prev=q;previewRest=0;
         }
         bool wasResting=rest.Active;
-        bool resting=rest.Step(now,q!=prev,skin>=2&&(!motion.calm||rest.Previewing)&&!busy&&Control.MouseButtons==MouseButtons.None);
+        bool resting=rest.Step(now,q!=prev,skin>=2&&(!motion.calm||rest.Previewing)&&!busy&&Control.MouseButtons==MouseButtons.None,dog:motion.dog);
         if(resting){
             textPaw.Reset();prev=q;dragging=false;
             motion.Play(0,now,1);
@@ -582,7 +587,7 @@ class Mimo:Form{
         }
     }
     void Render(Point at,int row,int frame,bool flip,int n){
-        int id=((skin*2+(flip?1:0))*852+row*12+frame)*256+n;
+        int id=((skin*2+(flip?1:0))*900+row*12+frame)*256+n;
         if(id==oldId&&at==drawn)return;
         if(id==oldId&&SetWindowPos(Handle,IntPtr.Zero,at.X,at.Y,0,0,0x15)){
             drawn=at;return;
@@ -596,7 +601,9 @@ class Mimo:Form{
                         g.PixelOffsetMode=PixelOffsetMode.Half;
                         int atlas=skin+(row>=24&&row<44?5:0);
                         int sourceRow=row>=44?row-20:row%24;
-                        if(row>=67){
+                        if(row>=71){
+                            atlas=13;sourceRow=row-71;
+                        }else if(row>=67){
                             atlas=12;sourceRow=row-67;
                         }else if(row>=62){
                             atlas=11;sourceRow=skin*5+row-62;
@@ -693,6 +700,8 @@ class Mimo:Form{
                         for(int k=0;k<60;k++)
                             app.Render(new Point(-20000,-20000),62+k/12,k%12,k%2==0,68);
                         if(g==4){
+                            if(app.sheets[13].Height!=4*128)throw new Exception("Tug atlas");
+                            for(int k=0;k<48;k++)app.Render(new Point(-20000,-20000),71+k/12,k%12,k%2==0,68);
                             if(app.sheets[12].Height!=4*128)throw new Exception("Turn atlas");
                             for(int k=0;k<48;k++)app.Render(new Point(-20000,-20000),67+k/12,k%12,k%2==0,68);
                         }

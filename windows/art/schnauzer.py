@@ -2,6 +2,7 @@
 from math import sin,cos,pi
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 import draw as r
+from plush import bunny
 from draw import blank,oval,fill,stroke,spin,tau,S
 
 coal='#30313b'
@@ -161,39 +162,109 @@ def text_pose(x,y,px,py,reach,down,lean,blink,angle,wag):
         from silver import pads
         pads(px,py,min(1,(reach-.3)*2))
 
-def ball(x,y):
-    oval(x,y,10,10,'#813e30')
-    oval(x,y,9,9,'#ff8651')
-    stroke(white,1.1,x-6,y-6,x+2,y-4,x-2,y+5,x+6,y+6)
-    oval(x+4,y-4,2,1.5,'#ffd4a6')
+def toy(x,y,angle,flop=0,scale=.9):
+    if scale<.04:return
+    size=round(80*S*scale)
+    r.cat.alpha_composite(bunny(size,angle,flop),(round(x*S-size/2),round(y*S-size/2)))
+
+def ease(u):
+    u=max(0,min(1,u))
+    return u*u*(3-2*u)
+
+def nest(u,breath=0,wake=False,mirror=False,asleep=False):
+    # Draw the back bolster first. Reach out, hook the rabbit with a paw,
+    # then draw both paws and the chin in over the front of the cushion.
+    start()
+    back=ease(2*u)
+    pull=ease((u-.19)/.64)
+    tuck=ease((u-.52)/.48)
+    if back:
+        oval(65,100-9*back,55*back,22*back,'#3b615d')
+        oval(65,99-9*back,53*back,21*back,'#99c1aa')
+        oval(65,102-8*back,47*back,14*back,'#5c8d83')
+        oval(65,103-7*back,44*back,12*back,'#edd4af')
+    tail(85,87+3*pull,.4*(1-u)-.7*pull)
+    oval(74,84+3*pull,24+4*pull,22-5*pull,coal)
+    oval(81,85+3*pull,15+3*pull,17-2*pull,pepper)
+    stroke(pepper,19,52+9*pull,67+14*pull,53,80,62,87,69,86)
+    tx=32+22*pull
+    ty=99-6*pull+breath*.4
+    leg(47,74+7*pull,40-18*sin(pi*u)+6*pull,102-9*pull,True)
+    if back:
+        oval(65,108-3*back,53*back,12*back,'#405f60')
+        oval(65,106-3*back,52*back,11*back,'#82ad9e')
+        oval(65,103-3*back,50*back,8*back,'#b9d8b8')
+        oval(65,100-3*back,45*back,6*back,'#f7dfb9')
+    hx=46-7*sin(pi*u)+11*pull
+    hy=51+11*ease(u*2.4)+4*tuck+breath
+    face(hx,hy,.94,4+10*tuck,u>.82 and not wake,.52*(1-u),.4*breath)
+    toy(tx,ty,74+11*pull,0,.79*ease(u*4))
+    leg(68+6*pull,76+6*pull,60-14*sin(pi*u)+6*pull,105-9*pull)
+    if pull:
+        oval(68,109,4,2.4,'#548675')
+        for j in [-1,0,1]:oval(68+4*j,105+abs(j),1.35,1.55,'#548675')
+    return finish(mirror,letter='sleep' if asleep else None)
+
+def tug(i,amount=1):
+    # A pair of head shakes, then hold the toy out and wait for a tug.
+    start()
+    t=tau*i/48
+    shake=sin(2*t)*(.5+.5*cos(t-pi*.85))
+    lean=sin(t)**2
+    k=amount
+    x=57+16*shake*k
+    y=72-27*k+6*lean*k
+    tilt=17*shake*k
+    tail(88,83-10*k,.95*sin(4*t))
+    leg(82,80,78,103,True)
+    leg(50,78,35-6*lean,101,True)
+    stroke(pepper,(18,16),51+7*shake,79+2*lean,65,75,72,72,87,78-6*k)
+    leg(91,77-4*k,96,105)
+    harness(52+7*shake,74)
+    leg(64+6*shake,77,57-6*lean,105)
+    face(x,y,1,tilt,abs(shake)>.86,0,3*cos(t*2))
+    # Tilt about the scarf, keeping the grip directly under the muzzle.
+    bite=tilt*pi/180
+    tx=x+21*sin(bite)
+    ty=y+21*cos(bite)
+    toy(tx,ty,91+24*shake+5*sin(t),cos(2*t-.55),.8)
+    if i in (36,37,38,39,40,41,42):
+        for j in [-1,1]:
+            stroke('#f49043',1.4,90,39+4*j,92,39+5*j,93,39+6*j,96,39+7*j)
+    return finish()
 
 def special(row,i):
     phase=(row-24)//2
+    if not row%2:
+        if not phase:return tug(i*4)
+        if phase==1:
+            if i<4:return nest(1-i*.04,wake=i>0)
+            return tug(0,ease((i-4)/7))
+        if i<6:return tug(0,1-ease(i/5))
+        if i==11:return pose(0,0)
+        u=ease((i-5)/6)
+        start()
+        seated(.35*u,1-u)
+        face(57-14*u,72-26*u,1,3*u,False,u*.6)
+        toy(57-27*u,93+9*u,91-22*u,0,.8*(1-u))
+        return finish()
     if phase:
         f=i if phase==1 else 11-i
         if f<4:
             if phase==1:return pose(5,11-f*3)
             return pose(0,0) if not f else pose(7,11-2*f)
-        u=(f-3)/8
-        k=u*u*(3-2*u)
+        k=ease((f-3)/8)
         t=0
     else:
         k=1
         t=tau*i/12
     start()
     seated(.85*sin(t*2)*k)
-    if row%2:
-        # Listening: one ear cocks before the head follows.
-        tilt=21*sin(t)*k
-        face(48+4*sin(t),48+5*(1-k),1,tilt,i==6 and not phase,.16+.32*max(0,cos(t)),4*k*cos(t))
-        if abs(tilt)>10:
-            r.typeat(91,29,'?',18,'#e47a3c',border=1.8)
-    else:
-        # Nose tap: the ball travels through the air and returns between taps.
-        flight=1-(1-t/pi)**2
-        y=53+9*k-12*flight
-        face(48,y,.08,3-23*flight,False)
-        ball(25-4.5*sin(pi*flight)-7*flight,99-31*k-51*flight)
+    # Listening: one ear cocks before the head follows.
+    tilt=21*sin(t)*k
+    face(48+4*sin(t),48+5*(1-k),1,tilt,i==6 and not phase,.16+.32*max(0,cos(t)),4*k*cos(t))
+    if abs(tilt)>10:
+        r.typeat(91,29,'?',18,'#e47a3c',border=1.8)
     return finish()
 
 def chase(i):
@@ -255,12 +326,13 @@ def pose(row,i,mirror=False,length=0):
     s,c=sin(t),cos(t)
     air=0
     letter=None
-    if row in (3,4,5,6,7):
-        lie=1 if row==6 else min(1,i/8) if row==5 else max(0,1-i/6) if row==7 else 0
-        seated(.58*s,lie)
-        y=51+31*lie+1.4*s
-        face(46,y,.92,4+9*lie,lie>.85 or (row==3 and i==9),(.65+.23*s)*(1-lie),s)
-        if row==6:letter='sleep'
+    if row==5:return nest(ease(i/11),mirror=mirror)
+    if row==6:return nest(1,1.45*s,mirror=mirror,asleep=True)
+    if row==7:return nest(1-ease(i/7),wake=True,mirror=mirror)
+    if row in (3,4):
+        seated(.58*s)
+        y=51+1.4*s
+        face(46,y,.92,4,row==3 and i==9,.65+.23*s,s)
         if row==4:
             for j in range(8):
                 a=j*tau/8
@@ -288,12 +360,12 @@ def pose(row,i,mirror=False,length=0):
         pant=.65+.2*s
         if row==13:bow=.85+.12*s
         if row==18:
-            def ease(a,b):
+            def progress(a,b):
                 u=max(0,min(1,(i-a)/(b-a)))
                 return u*u*(3-2*u)
-            bow=ease(0,10)-ease(31,37)
-            jump=ease(31,37)-ease(45,51)
-            land=ease(43,48)-ease(48,59)
+            bow=progress(0,10)-progress(31,37)
+            jump=progress(31,37)-progress(45,51)
+            land=progress(43,48)-progress(48,59)
             u=max(0,min(1,(i-32)/14))
             air=4*u*(1-u)
             pant*=1-bow

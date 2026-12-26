@@ -2,6 +2,7 @@
 from math import sin,cos,pi
 from PIL import Image,ImageDraw,ImageFilter,ImageFont
 from pointers import resize
+from plush import bunny
 K=8
 ink='#262532'
 cream='#fff4df'
@@ -22,14 +23,9 @@ def render(role,frame,head):
     def line(c,w,*xy):
         d.line([(round(x*K),round(y*K)) for x,y in xy],fill=c,width=round(w*K),joint='curve')
         for p in (xy[0],xy[-1]):dot(*p,w/2,c)
-    def ball(x,y,r):
-        dot(x,y,r,ink)
-        dot(x,y,r-1.5,orange)
-        def rotate(u,v):
-            return x+r*(u*cos(a)-v*sin(a)), y+r*(u*sin(a)+v*cos(a))
-        for j in [-1,1]:
-            line(cream,1.24,*[rotate(j*(.41+.39*(v/10)**2),v/10) for v in range(-5,6)])
-        dot(x-r*.24,y-r*.39,r*.12,'#ffe4a2')
+    def toy(x,y,n):
+        pic=bunny(n*K,-19+10*sin(a),sin(a-.8),True)
+        b.alpha_composite(pic,(round((x-n/2)*K),round((y-n/2)*K)))
     def pointer():
         d.polygon([(4*K,4*K),(13*K,6*K),(9*K,9*K),(6*K,13*K)],fill=ink)
         dot(5,5,.87,ink)
@@ -47,9 +43,7 @@ def render(role,frame,head):
     hot=(20,20)
     if role==0:
         pointer()
-        for x,y in ((8.5,20.5),(20.5,8.5)):
-            line(ink,1.55,(x,y),(x+4.5,y+4.5))
-        ball(17+.85*sin(a),17+1.35*cos(a),8.2)
+        toy(18,21+.55*cos(a),29)
     elif role==5:
         hot=(64,64)
         line(ink,1.9,(16,6),(16,26))
@@ -78,7 +72,7 @@ def render(role,frame,head):
         b.alpha_composite(resize(head,16*K),(8*K,8*K))
     else:
         pointer()
-        ball(12,19,6.5)
+        toy(11.5,22,22)
         x,y=22,10
         dot(x,y,8.1,ink)
         if role==2:spinner(x,y,5.9)
