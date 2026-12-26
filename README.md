@@ -5,13 +5,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/download/v9/Mimo-Ragdoll-v9.exe"><strong>下载 Windows v9 · EXE</strong></a>　·　
-  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/tag/v9">版本说明与校验值</a>　·　
+  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.1.2/Mimo-Ragdoll-v1.1.2.exe"><strong>下载 Windows v1.1.2 · EXE</strong></a>　·　
+  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/tag/v1.1.2">版本说明与校验值</a>　·　
   <a href="#macos">macOS 实验版</a>
 </p>
 
 <p align="center">
-  <img src="docs/chase.gif" width="536" alt="黑猫、橘猫和布偶沿鼠标轨迹追赶逗猫棒，停下后逐渐收步">
+  <img src="docs/chase.gif" width="536" alt="四只猫沿鼠标轨迹追赶逗猫棒，停下后逐渐收步">
 </p>
 
 ## 为什么做了 Mimo
@@ -20,17 +20,21 @@
 
 目前已录入黑猫、橘猫和我家可爱的球球！！！
 
+最近又来了同事家的银渐层。看着一脸不好惹，坐下来就开始舔鸡腿。
+
 <p align="center">
   <img src="docs/ragdoll.gif" width="594" alt="布偶的三个动作，走路、伸爪扒拉文字指针、倒着窝进纸箱">
 </p>
 
 ## 先把猫接到桌面上
 
-1. **Windows 10 / 11** 用户下载 [Mimo-Ragdoll-v9.exe](https://github.com/yisandow-maker/mimo-cursor/releases/download/v9/Mimo-Ragdoll-v9.exe)，双击运行，无需安装。已有旧版时，先从托盘退出旧版。
-2. v9 默认出场的是布偶。**双击任务栏通知区的猫咪图标**，可以在黑猫、橘猫和布偶之间切换。找不到图标时，点开任务栏的 `∧`。
+1. **Windows 10 / 11** 用户下载 [Mimo-Ragdoll-v1.1.2.exe](https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.1.2/Mimo-Ragdoll-v1.1.2.exe)，双击运行，无需安装。已有旧版时，先从托盘退出旧版。
+2. v1.1.2 默认出场的是银渐层。**双击任务栏通知区的猫咪图标**，可以在黑猫、橘猫、布偶和银渐层之间切换。找不到图标时，点开任务栏的 `∧`。
 3. 试着点一下桌面。逗猫棒左上角的**金色小圆珠**就是实际点击位置。猫咪会晚一点追上来，指针不会等它。
 
-> v9 的 EXE 没有数字签名。[发布页](https://github.com/yisandow-maker/mimo-cursor/releases/tag/v9)列出了文件大小和 SHA-256。用过自定义指针的话，建议先保存当前方案。
+想先在浏览器里试试，可以下载 [Windows 完整包](https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.1.2/Mimo-Windows.zip)，解压后打开里面的 HTML 文件。
+
+> v1.1.2 的 EXE 没有数字签名。[发布页](https://github.com/yisandow-maker/mimo-cursor/releases/tag/v1.1.2)列出了文件大小和 SHA-256。用过自定义指针的话，建议先保存当前方案。
 
 ## 在桌面上逗逗它
 
@@ -38,6 +42,8 @@
 
 | 你来试试 | 小猫的反应 |
 | --- | --- |
+| 慢慢挪动逗猫棒 | 追上来，停在旁边等你再动 |
+| 快速划过一段距离再停住 | 伏低身子，扭两下屁股，突然扑上来 |
 | 分别按鼠标左键、右键和中键 | 拍左爪、拍右爪、两只爪子一起扑 |
 | 按住左键拖动 | 伸个懒腰，把前爪探出去 |
 | 上下滚动滚轮 | 跟着打滚，反向滚动还会倒着滚 |
@@ -46,6 +52,13 @@
 | 放下鼠标 | 先坐下，再趴下，大约 13 秒后睡着 |
 
 不想等的话，右键托盘图标，打开 **「试试动作」** 就能逐个点播。
+
+<details>
+<summary>看四只猫一起扭屁股扑击</summary>
+
+![四只猫伏低身子再扑向逗猫棒](docs/pounce.gif)
+
+</details>
 
 ### 写字的时候，它也闲不住
 
@@ -66,7 +79,7 @@
 
 ### 银渐层的两个小把戏
 
-从这份源码构建的 Windows 版和离线试玩页默认显示银渐层。上方的 v9 下载包还没有这只猫。
+![银渐层扒拉文字指针、坐在猫碗里拍毛球、歪头舔鸡腿](docs/silver.gif)
 
 把鼠标停住 30 秒，它有 40% 的机会窝进透明猫碗，抬爪拍毛球。还有 40% 的机会坐下来抬起后腿，眯着眼睛舔肉垫。剩下 20% 继续休息。动一下鼠标，它就回来追逗猫棒。也可以右键托盘图标，在「试试动作」里点「猫碗举爪」或「舔鸡腿」。
 
