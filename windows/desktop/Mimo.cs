@@ -477,7 +477,7 @@ class Mimo:Form{
             if(hidden){hidden=false;oldId=-1;Show();}
             var pawAt=trail.Settle(now,followAt,textPaw.At);
             if(!motion.calm&&trail.Gait>0&&pawAt==followAt)
-                Render(followAt,16+(trail.Gait-1)*4+trail.Phase/12,trail.Phase%12,trail.Flip,pixels);
+                Render(followAt,trail.Row,trail.Phase%12,trail.Flip,pixels);
             else Render(pawAt,24+textPaw.Frame/12,textPaw.Frame%12,pawAt==textPaw.At?textPaw.LeftSide:trail.Flip,pixels);
             if(oldId<0)ear.Restore();
             return;
@@ -504,7 +504,7 @@ class Mimo:Form{
             if(q.Y>bounds.Bottom-n*2/5)at.Y=bounds.Bottom-n;
         }
         if((mode==3||mode==2)&&r<=2&&!motion.calm&&!motion.PreviewGait(now)){
-            if(trail.Gait>0)Render(at,16+(trail.Gait-1)*4+trail.Phase/12,trail.Phase%12,flip,n);
+            if(trail.Gait>0)Render(at,trail.Row,trail.Phase%12,flip,n);
             else Render(at,0,r==0?motion.frame:0,flip,n);
         }else if((mode==3||mode==2)&&(r==1||r==2)){
             Render(at,16+(r-1)*4+motion.phase/12,motion.phase%12,flip,n);
@@ -518,7 +518,7 @@ class Mimo:Form{
         }
     }
     void Render(Point at,int row,int frame,bool flip,int n){
-        int id=((skin*2+(flip?1:0))*640+row*12+frame)*256+n;
+        int id=((skin*2+(flip?1:0))*768+row*12+frame)*256+n;
         if(id==oldId&&at==drawn)return;
         if(id==oldId&&SetWindowPos(Handle,IntPtr.Zero,at.X,at.Y,0,0,0x15)){
             drawn=at;return;
@@ -531,10 +531,13 @@ class Mimo:Form{
                         g.InterpolationMode=InterpolationMode.HighQualityBicubic;
                         g.PixelOffsetMode=PixelOffsetMode.Half;
                         int atlas=skin+(row>=24&&row<44?3:0);
-                        if(flip&&(row==6||row==14)){
-                            atlas=6;row=skin*2+(row==14?1:0);flip=false;
+                        int sourceRow=row>=44?row-20:row%24;
+                        if(row>=50){
+                            atlas=6;sourceRow=6+skin*12+row-50;
+                        }else if(flip&&(row==6||row==14)){
+                            atlas=6;sourceRow=skin*2+(row==14?1:0);flip=false;
                         }
-                        g.DrawImage(sheets[atlas],new Rectangle(0,0,n,n),frame*128,(row>=44?row-20:row%24)*128,128,128,GraphicsUnit.Pixel);
+                        g.DrawImage(sheets[atlas],new Rectangle(0,0,n,n),frame*128,sourceRow*128,128,128,GraphicsUnit.Pixel);
                     }
                     if(flip)b.RotateFlip(RotateFlipType.RotateNoneFlipX);
                     next=b.GetHbitmap(Color.FromArgb(0));
@@ -616,6 +619,9 @@ class Mimo:Form{
                     Trail.Test();
                     for(int g=0;g<3;g++){
                         app.skin=g;
+                        if(app.sheets[6].Height!=42*128)throw new Exception("Walk atlas");
+                        for(int k=0;k<144;k++)
+                            app.Render(new Point(-20000,-20000),50+k/12,k%12,k%2==0,68);
                         foreach(int row in new[]{6,14})for(int f=0;f<12;f++)
                             app.Render(new Point(-20000,-20000),row,f,true,68);
                     }
@@ -626,7 +632,7 @@ class Mimo:Form{
         }
         bool fresh;
         using(var one=new Mutex(true,@"Local\Mimo.CatPointer.20261226",out fresh)){
-            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v10.exe。","Mimo");return 0;}
+            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v11.exe。","Mimo");return 0;}
             var app=new Mimo(false);
             try{
                 Application.ThreadException+=delegate(object sender,ThreadExceptionEventArgs e){

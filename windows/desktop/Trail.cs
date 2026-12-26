@@ -39,6 +39,28 @@ sealed class Trail {
     public int Gait {get;private set;}
     public int Phase {get;private set;}
     double stride,pace;
+    int walkBand;
+    // Logical rows 50..61 are the three short-stride cycles, four rows each.
+    public int Row {
+        get {return (Gait==2?20:walkBand==3?16:50+walkBand*4)+Phase/12;}
+    }
+    void AdvanceFeet(double dt,int n){
+        if(Gait==2){
+            stride=(stride+.048*Math.Min(2.5,1.85+pace*.035)*Math.Min(dt,24))%48;
+        }else{
+            // Change distance per step, not playback speed. Match the 792 ms
+            // walk cycle of the preview even on a 32 ms display timer.
+            double speed=pace*62.5*68/n;
+            // Overlap neighbouring bands so small changes don't swap poses.
+            if(speed<(walkBand==0?17:13))walkBand=0;
+            else if(speed<(walkBand<=1?31:25))walkBand=1;
+            else if(speed<(walkBand<=2?64:52))walkBand=2;
+            else walkBand=3;
+            double hz=Math.Min(1.65,1.26+Math.Max(0,speed-40)*.0016);
+            stride=(stride+.048*hz*dt)%48;
+        }
+        Phase=(int)stride;
+    }
     long stepTime;
     int duration;
     int size;
@@ -81,7 +103,7 @@ sealed class Trail {
         if(fresh){
             first=count=0;screen=bounds;size=n;progress=0;
             travel=-1000;last=now;launch=0;parked=waiting=false;stride=pace=0;Gait=Phase=0;stepTime=-1000;
-            rate=lead=0;tau=48;grace=16;pending=-1;duration=text?235:340;
+            rate=lead=0;tau=48;grace=16;pending=-1;duration=text?235:340;walkBand=0;
             lastPaw=-1000;
             int sign=p.X+gap+n*.5<bounds.Right?1:-1;
             Push(p.X+sign*gap,p.Y);Push(p.X,p.Y);
@@ -162,9 +184,7 @@ sealed class Trail {
         else if(Gait!=0||pace>=.09){
             bool chase=parked&&age>=grace+32&&rate>=.18&&stop-launch>32&&stop-progress>9;
             Gait=chase||pace>=(Gait==2?8:13)?2:1;
-            double hz=Gait==2?Math.Min(2.5,1.85+pace*.035):Math.Min(1.65,.45+pace*.2);
-            stride=(stride+.048*hz*Math.Min(dt,24))%48;
-            Phase=(int)stride;
+            AdvanceFeet(dt,n);
         }
         return new Point(c.X-n/2,c.Y-n/2);
     }
@@ -317,11 +337,13 @@ sealed class Trail {
                     if(t>=1600){
                         Check(a.Gait==1);
                         phases+=(a.Phase-previous+48)%48;
+                        Check(a.Row-a.Phase/12==(speed==10?50:speed==20?54:speed==40?58:16));
                         if(speed==40)Check(at.X+34-p.X<80);
                     }
                     previous=a.Phase;prevX=at.X;
                 }
-                Check(phases>45);
+                // 3.2 seconds of walking. A full cycle must not stretch to 1.7 s.
+                Check(phases>=188&&phases<=222);
                 for(int t=4800+ms;t<=5440;t+=ms)
                     prevX=a.Track(t,p,b,68,32,!text,text).X;
                 Check(prevX+34-p.X==52&&a.Gait==0);
@@ -337,7 +359,7 @@ sealed class Trail {
                 if(i==39)Check(at.X+34-p.X>=135);
                 if(i==59)Check(at.X+34-p.X==52);
                 if(i>=80)Check(at.X>=118);
-                w.WriteLine("{0},{1},{2},{3},{4},{5},{6}",p.X,p.Y,at.X,at.Y,a.Flip?1:0,a.Gait,a.Phase);
+                w.WriteLine("{0},{1},{2},{3},{4},{5},{6},{7}",p.X,p.Y,at.X,at.Y,a.Flip?1:0,a.Gait,a.Phase,a.Row);
             }
         }
     }

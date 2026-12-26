@@ -10,13 +10,20 @@ class El{
  contains(el){return el===this}
  closest(){return null}
  getBoundingClientRect(){return {width:880,height:420,left:0,top:0}}
- getContext(){return {clearRect(){},save(){},scale(){},translate(){},restore(){},drawImage(img,x,y){assert(x>=0&&x<1536&&y>=0&&y<3840)}}}
+ getContext(){return {clearRect(){},save(){},scale(){},translate(){},restore(){},drawImage(img,x,y){assert(x>=0&&x<1536&&y>=0&&y<img.height)}}}
 }
 let el={},nav=[new El,new El,new El,new El],colors=[new El,new El,new El];
 const doc={documentElement:{clientWidth:1200,clientHeight:780},querySelector(s){return el[s]??=new El},querySelectorAll(s){return s.startsWith('nav')?nav:colors},createElement(){return new El}}
 const script=fs.readFileSync(__dirname+'/../../work/windows/play.js','utf8');
 doc.querySelector('#status').textContent=fs.readFileSync(__dirname+'/play.html','utf8').match(/id="status">([^<]*)</)[1];
-const context={Math:Object.assign(Object.create(Math),{random:()=>draw}),performance:{now:()=>time},document:doc,requestAnimationFrame:cb=>raf=cb,Image:class{naturalWidth=1536}}
+class Sheet {
+ naturalWidth=1536
+ set src(data){
+   const png=data.split(',')[1]
+   this.height=png.startsWith('@')?30*128:Buffer.from(png.slice(0,32),'base64').readUInt32BE(20)
+ }
+}
+const context={Math:Object.assign(Object.create(Math),{random:()=>draw}),performance:{now:()=>time},document:doc,requestAnimationFrame:cb=>raf=cb,Image:Sheet}
 vm.runInNewContext(script,context)
 for(const ms of [8,16,32])for(const wand of [false,true]){
  const quiet=context.follower()
@@ -34,13 +41,14 @@ for(const ms of [8,16,32])for(const wand of [false,true]){
      assert(at.left<=previous+.001)
      if(t>=1600&&t<=4800){
        assert.equal(at.gait,1)
+       assert.equal(at.row-Math.floor(at.phase/12),speed===10?50:speed===20?54:speed===40?58:16)
        progress+=(at.phase-phase+48)%48
        if(speed===40)assert(Math.abs(at.left+34-x-68)<2)
      }
      if(t>=5400)assert.equal(at.gait,0)
      previous=at.left;phase=at.phase
    }
-   assert(progress>45)
+   assert(progress>=188&&progress<=222)
  }
 }
 const stage=el['#field'],grid=el['#grid'],ball=el['#yarn'];

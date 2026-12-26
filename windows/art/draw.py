@@ -81,7 +81,18 @@ def stripes(x,y):
     if orange:
         for a in range(3):
             stroke(stripe,(2,.4),x+7*a,y,x+7*a+2,y+3,x+7*a+2,y+7,x+7*a+1,y+10-(a==1)*3)
-def pose(row,i,ginger=False,face_right=False):
+def walk_foot(t,side,rear,length):
+    # The cat faces left. During stance the paw moves back relative to the
+    # torso at a constant rate. It returns in a shorter arc with a soft landing.
+    # Stagger each hind paw ahead of the forepaw on the same side.
+    u=(t+(.5 if side<0 else 0)+(.21 if rear else 0)+.30)%1
+    if u<.60:
+        return length*(u/.30-1),0
+    v=(u-.60)/.40
+    swing=v*v*(3-2*v)
+    return length*(1-2*swing+v*(1-v)*(1-2*v)),sin(tau*.5*v)**2*(4.4+.38*length)
+
+def pose(row,i,ginger=False,face_right=False,walk_length=0):
     global cat,d,orange,fur,dim,accent,rim,stripe
     from plume import tail,bib,outline,head as fluffy
     rag=ginger==2
@@ -137,6 +148,10 @@ def pose(row,i,ginger=False,face_right=False):
         h=1.2*s
         if running:h=5*cos(a*2)-6
         if walking:h=3*cos(a*2)
+        if walk_length:
+            # Smaller steps carry less weight shift. The shoulders lead the hips.
+            h=(.55+.085*walk_length)*cos(a*2-.35)
+            step=s*walk_length/18
         if row==11:h=-5
         if row==12:eye=-1;h=2*sin(2*a)
         if row==14:eye=-1 if 2<=i<=8 else 1
@@ -148,6 +163,9 @@ def pose(row,i,ginger=False,face_right=False):
         if row==8 and i<3:ty+=14
         if running:tx=115;ty=38+9*c;y+=8
         if walking:tx+=6;ty+=6
+        if walk_length:
+            tx=97+3.6*sin(a-.7);ty=26+2.5*cos(a-.7)
+            y-=h*.42
         if row==11:tx=91+8*s;ty+=16
         if row==12:tx=84+11*sin(2*a);face=.6
         if row==14:x+=4;y+=7;bx+=2;by+=3;ty+=19
@@ -163,7 +181,12 @@ def pose(row,i,ginger=False,face_right=False):
             shift=step*j*(16 if running else 10)
             lift=max(0,j*c)*(10 if walking else 15) if walking or running else 0
             ext=(abs(s)*7 if running else 0)
-            arm(bx+7+j*6,by+3,bx+5+j*8-shift+ext,feet-5+j*1.8-lift+min(0,h)-5*running,dim if j<0 else fur,4)
+            X=bx+5+j*8-shift+ext
+            Y=feet-5+j*1.8-lift+min(0,h)-5*running
+            if walk_length:
+                dx,up=walk_foot(t,j,True,walk_length)
+                X=bx+5+j*8+dx;Y=feet-5+j*1.8-.87*up
+            arm(bx+7+j*6,by+3,X,Y,dim if j<0 else fur,4)
         oval(bx-2,by,23+running*5,16,fur)
         fill(fur,41,60+22*reach+h,54,64+19*reach+h,63,by-16,73,by-16,94,by-13,89,by+13,77,by+14,55,by+15+10*reach,36,by+17+13*reach,41,60+22*reach+h)
         stripes(bx-3,by-14)
@@ -171,6 +194,9 @@ def pose(row,i,ginger=False,face_right=False):
         for j in [-1,1]:
             X=50+j*7+step*j*(18 if running else 11)-(8*abs(s) if running else 0)
             Y=feet+j*2-max(0,-j*c)*(12*walking+14*running)+min(0,h)-6*running
+            if walk_length:
+                dx,up=walk_foot(t,j,False,walk_length)
+                X=50+j*7+dx;Y=feet+j*2-up
             if row==13:
                 X-=19+3*c;Y-=1;eye=0 if 4<i<10 else 1
             if row in (8,9,10) and (row==10 or (row==8 and j>0) or (row==9 and j<0)):
@@ -180,7 +206,8 @@ def pose(row,i,ginger=False,face_right=False):
             if row==12:Y-=max(0,6*sin(2*a+j*2))
             arm(51+j*5,by+1+14*reach,X,Y,dim if j<0 else fur,-2 if j<0 else 1,6.5)
         if rag:bib(x+6,y,reach)
-        facepic(x,y,4+s*2-6*reach+step*3,eye,face,.9 if row==14 and 2<=i<=8 else 0)
+        tilt=4+step*2 if walk_length else 4+s*2-6*reach+step*3
+        facepic(x,y,tilt,eye,face,.9 if row==14 and 2<=i<=8 else 0)
         if row==11:
             if rag:cat=cat.rotate([0,17,47,95][i],Image.Resampling.BICUBIC,center=pt(64,66),translate=pt([0,7,10,2][i],-3))
             else:cat=spin(cat,[0,17,47,95][i],64,66)
