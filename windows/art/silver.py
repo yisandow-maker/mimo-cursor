@@ -2,7 +2,7 @@
 from math import sin,cos,pi
 from PIL import Image,ImageDraw,ImageFilter
 import draw as r
-from draw import oval,stroke,fill,blank,spin,pt,S,tau
+from draw import oval,stroke,fill,blank,spin,S,tau
 
 snow='#fffefa'
 coat='#d0d5db'
@@ -18,17 +18,38 @@ def outline():
     r.cat=rim
 
 def tail(*points):
-    # Rounded tip, smoke rings, narrow at the root.
+    # Rings run across the curve, so the end of a curled tail stays light.
     curve=r.path(*points)
+    stroke('#c1c7d1',6,*points)
     for i in range(65):
         k=min(i//4,15)
         u=i/4-k
         x,y=[a+(b-a)*u for a,b in zip(curve[k],curve[k+1])]
         w=5.8+1.55*sin(i*pi/64)
-        v=round(196-30*i/64-46*max(0,cos(i*.341)))
-        if i>59:v=96
-        oval(x,y,w,w,(v,v+4,v+13))
-        if i<56:oval(x-1,y-1,w*.71,w*.71,(v+21,v+24,v+31))
+        ring=max(0,cos((i-11)*tau/17))**2
+        tip=max(0,(i-52)/12)
+        v=round(222-8*i/64-27*ring-22*tip)
+        oval(x,y,w,w,(v-9,v-5,v+2))
+        oval(x-.7,y-.7,w*.84,w*.84,(v+3,v+6,v+11))
+
+def almond(x,y,side,w,eye,glare):
+    # The tilted upper eyelid is the edge of the eye itself. The pupil
+    # hangs from it and shortens as the eye closes.
+    h=eye*(7.1-1.85*glare)
+    tilt=eye*(.92+1.3*glare)
+    def point(u,v):
+        return x+side*w*u,y+h*v-tilt*u
+    inner=point(-1,.28)
+    outer=point(1,-.16)
+    lid=(*inner,*point(-.53,-.20),*point(.26,-.26),*outer)
+    fill('#d3db8b',*lid,*point(.74,.74),*point(-.27,1.04),*inner)
+    px,py=point(.04,-.10)
+    oval(px,py+.27*h,1.65-.48*glare,.36*h,'#292630')
+    oval(px-.45,py+.16*h,.4,.43,snow)
+    stroke('#413d44',(.45,.56),*inner,*point(-.27,1.04),*point(.74,.74),*outer)
+    stroke('#302f38',(.46,.74),*lid)
+    fill('#302f38',*point(.73,-.28),*point(.96,-.24),*point(1.1,-.19),*point(1.27,-.12),
+         *point(1.16,-.03),*point(1,.09),*point(.85,.11))
 
 def bib(x,y,k=0):
     oval(x+2,y+12-4*k,17,17-5*k,'#edf0f4')
@@ -50,31 +71,14 @@ def head(x,y,angle=0,eye=1,face=0,mouth=0,glare=.5,back=False):
     oval(cx,y-2.5,26.6,21.1,'#d4d8df')
     oval(cx,y+.2,26.1,18.3,'#eceef0')
     oval(cx,y+4,24.8,14.1,'#f9f9f7')
-    for j in (-1,0,1):
-        X=cx+6*j
-        stroke('#b2b8c3',(1.8,.14),X,y-21+abs(j),X,y-17,X-j,y-14,X-j*2,y-10-abs(j)*2)
     if not back:
-        mx=cx-6*(1-face)
+        mx=cx-5*(1-face)
         for j in (-1,1):
-            X=mx+j*(9.7+.6*face)
-            Y=y+j*(1-face)*1.1
-            w=6.6-(1-face)*(1.7 if j<0 else .2)
-            # Round pupils go from a hard sideways look to a wide stare.
+            X=mx+j*(9.5+.55*face)
+            Y=y+j*(1-face)*.8
+            w=5.65-(1-face)*(1.22 if j<0 else .15)
             if eye>.21:
-                h=6.85*eye
-                oval(X,Y,w+.9,h+.9,'#221e29')
-                oval(X,Y,w-.45,h-.35,'#9fa95d')
-                oval(X,Y+.85,w-1,h*.78,'#d6df81')
-                oval(X-.68,Y-.36,w*(.75-glare*.26),h*.85,'#161622')
-                oval(X-2.25,Y-h*.42,1.57,1.48,snow)
-                oval(X+1.6,Y+h*.42,.68,.68,'#b6ceda')
-                # Cut the inner corners of the lids into an intent, angled look.
-                inner=X-j*(w+1.25)
-                outer=X+j*(w+1.25)
-                low=Y-h+glare*6.1
-                top=Y-h-.75
-                fill('#e6e9ec',inner,low,inner+j*4,low-1,X,top,outer,top,outer,top-4,inner,top-5,inner,top-4)
-                stroke('#282530',(.92,.32),inner,low,inner+j*4,low-1,X,top,outer,top)
+                almond(X,Y,j,w,eye,glare)
             else:
                 bend=-4 if eye<0 else 3.5
                 stroke(ink,1.2,X-w,Y,X-3,Y+bend,X+3,Y+bend,X+w,Y)
@@ -85,10 +89,11 @@ def head(x,y,angle=0,eye=1,face=0,mouth=0,glare=.5,back=False):
             oval(mx,y+11,3.8,5*mouth,'#612738')
             oval(mx,y+12.1,2.65,3*mouth,'#ff919e')
         else:
+            stroke('#65555c',.61,mx,y+7,mx,y+8,mx,y+9,mx,y+10)
             for j in (-1,1):
-                stroke('#635666',(.8,.3),mx,y+9,mx+j,y+11.5,mx+3*j,y+11.7,mx+4.5*j,y+11)
-        for k,col in ((3.7,'#5e4147'),(2.65,'#f2a6a7')):
-            fill(col,mx-k,y+5,mx-k,y+3.7,mx+k,y+3.7,mx+k,y+5,mx+k,y+6,mx,y+6+k*.9,mx,y+6+k*.9,mx,y+6+k*.9,mx-k,y+6,mx-k,y+5)
+                stroke('#65555c',(.70,.26),mx,y+10,mx+j,y+10.4,mx+1.6*j,y+10.8,mx+2.4*j,y+11.6)
+        for k,col in ((2.6,'#815e61'),(1.94,'#eaa7a5')):
+            fill(col,mx-k,y+5,mx-k,y+4,mx+k,y+4,mx+k,y+5,mx+k,y+5.8,mx,y+6+k*.7,mx,y+6+k*.7,mx,y+6+k*.7,mx-k,y+5.8,mx-k,y+5)
     r.cat.alpha_composite(spin(layer,angle,cx,y))
     r.d=ImageDraw.Draw(r.cat)
 
