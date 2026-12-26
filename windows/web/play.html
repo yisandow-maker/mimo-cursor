@@ -49,7 +49,7 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 </section>
 <section id="guide" hidden>
 <h2>在这里试一试</h2><p>移动越快，猫跑得越快。点击点在逗猫棒左上方的金色圆珠中心，可以勾选「只显示逗猫棒」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖毛线球，或点两张纸看看。停下 13 秒，小猫会睡着。音量按钮只演示喵叫动画。</p>
-<h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v9.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
+<h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v10.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
 <h2>直接用猫咪当系统指针</h2><p>右键托盘图标，选择「添加四套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Wand、Mimo - Ink、Mimo - Ginger 或 Mimo - Ragdoll 2，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，三只猫的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
@@ -65,6 +65,7 @@ function follower(){
  let progress=0,lookX=0,prev=-1,lastMotion=-1000,parked=false,stop=0;
  let mirrored=false,west=false,north=false,screen='';
  let coast=0,launch=0,px=0,py=0,gait=0,stride=0,pace=0,stepTime=-1000;
+ let rate=0,lead=0,tau=48,grace=16,pending=-1,waiting=false,pawMix=0;
  function push(x,y){
    let b=samples[samples.length-1];
    samples.push({x,y,s:b?b.s+Math.hypot(x-b.x,y-b.y):0});
@@ -75,31 +76,44 @@ function follower(){
    const fresh=prev<0||shape!==screen||t-prev>350;
    if(fresh){
      gait=stride=pace=0;stepTime=-1000;samples.length=0;launch=progress=0;prev=t;screen=shape;lastMotion=-1000;parked=false;
+     rate=lead=pawMix=0;tau=48;grace=16;pending=-1;waiting=false;
      const sign=x+gap+w/2<W?1:-1;
      push(x+sign*gap,y);push(x,y);
      lookX=samples[0].x;mirrored=west=sign<0;north=false;
    }
    const dt=Math.max(0,Math.min(40,t-prev));prev=t;
    let end=samples[samples.length-1];
-   if(Math.hypot(x-end.x,y-end.y)>=3){
+   const dx=x-end.x,dy=y-end.y,distance=Math.hypot(dx,dy),before=samples[samples.length-2];
+   const duration=wand?340:235,starting=t-lastMotion>grace+duration;
+   const reverse=dx*(end.x-before.x)+dy*(end.y-before.y)<0;
+   if(distance<.999)pending=-1;else if(pending<0)pending=t;
+   if(distance+1e-6>=(starting||reverse?6:1)){
+     const interval=Math.max(1,starting?t-pending+dt:t-lastMotion),speed=distance/interval;
+     rate=Math.min(.32,starting?speed:rate+(speed-rate)*(1-Math.exp(-interval/100)));
+     pending=-1;
+     const full=Math.min(96,40+.65*w)*(Number($('#gap').value)||1),scale=Math.min(1,rate/.25);
+     lead=Math.max(full*scale,lead-.24*interval);
+     tau=48+38*(1-scale);
+     grace=16+Math.min(184,(1-scale)*(54+1.8/Math.max(.01,rate)));
+     const [a,b]=point(progress,false);
+     waiting=!gait&&distance<gap&&Math.hypot(x-a,y-b)<gap-1&&dx*(a-end.x)+dy*(b-end.y)>0;
      if(!gait&&end.s-progress>gap+5){
-       const [a,b]=point(progress),vx=x-end.x,vy=y-end.y;
-       const k=((a-end.x)*vx+(b-end.y)*vy)/(vx*vx+vy*vy);
-       if(k>=0&&k<=1&&Math.hypot(end.x+k*vx-a,end.y+k*vy-b)<3)progress=end.s+k*Math.hypot(vx,vy)
+       const k=((a-end.x)*dx+(b-end.y)*dy)/(distance*distance);
+       if(k>=0&&k<=1&&Math.hypot(end.x+k*dx-a,end.y+k*dy-b)<3)progress=end.s+k*distance;
      }
      push(x,y);end=samples[samples.length-1];lastMotion=t;parked=false;
    }
-   function point(s){
+   function point(s,clamp=true){
      let l=0,h=samples.length-1;
      while(h-l>1){let m=(l+h)>>1;if(samples[m].s<=s)l=m;else h=m}
      const a=samples[l],b=samples[h],k=Math.max(0,Math.min(1,(s-a.s)/Math.max(.001,b.s-a.s)));
-     return [Math.max(w/2,Math.min(W-w/2,a.x+(b.x-a.x)*k)),Math.max(w/2,Math.min(H-w/2,a.y+(b.y-a.y)*k))];
+     const cx=a.x+(b.x-a.x)*k,cy=a.y+(b.y-a.y)*k;
+     return clamp?[Math.max(w/2,Math.min(W-w/2,cx)),Math.max(w/2,Math.min(H-w/2,cy))]:[cx,cy];
    }
-   let target=Math.max(samples[0].s,end.s-gap);
-   const age=t-lastMotion,extra=Math.min(96,40+.65*w)*(Number($('#gap').value)||1);
+   const target=Math.max(samples[0].s,end.s-gap),age=t-lastMotion;
    if(age===0){
-     const diff=Math.max(0,target-extra-progress);
-     progress+=diff<.5?diff:diff*(1-Math.exp(-dt/48));
+     const diff=waiting?0:Math.max(0,target-lead-progress);
+     progress+=diff*(1-Math.exp(-dt/tau));
      launch=progress=Math.max(progress,samples[0].s);
    }else{
      if(!parked){
@@ -109,27 +123,31 @@ function follower(){
        if(dist(target)<margin)for(let s=target-3;s>=Math.max(samples[0].s,target-3*w);s-=3){
          if(dist(s)>=margin+3){stop=s;break}
        }
-       coast=Math.max(0,Math.min(stop,target-extra)-launch);
+       if(waiting)stop=launch;
+       coast=Math.max(0,Math.min(stop,target-lead)-launch);
      }
-     const k=Math.max(0,Math.min(1,(age-16)/(wand?340:235)));
-     const release=k*k*(6+k*(3*k-8));
-     progress=launch+coast*(1-Math.exp(-age/48)*(1-k*k))+(stop-launch-coast)*release;
+     const k=Math.max(0,Math.min(1,(age-grace)/duration)),release=k*k*(6+k*(3*k-8));
+     progress=launch+coast*(1-Math.exp(-age/tau)*(1-k*k))+(stop-launch-coast)*release;
    }
    const [cx,cy]=point(progress);
-   const step=fresh?0:Math.hypot(cx-px,cy-py);
+   const speed=fresh?0:Math.hypot(cx-px,cy-py)*16/Math.max(dt,1);
    px=cx;py=cy;
-   pace+=(step*16/Math.max(dt,8)-pace)*(1-Math.exp(-dt/55));
-   if(step>.08){
-     stepTime=t;
-     gait=(parked&&(age>=48||gait===2)&&stop-launch>32&&stop-progress>9)||pace>=(gait===2?8:13)?2:1;
-     const hz=gait===2?Math.min(2.5,1.85+pace*.035):Math.min(1.65,.8+pace*.11);
+   pace+=(speed-pace)*(1-Math.exp(-dt/55));
+   const resting=!gait||parked&&age>grace&&Math.abs(stop-progress)<1;
+   if(speed>.035)stepTime=t;
+   if(parked&&age>grace&&Math.abs(stop-progress)<.5||t-stepTime>=100)gait=0;
+   else if(gait||pace>=.09){
+     const chase=parked&&age>=grace+32&&rate>=.18&&stop-launch>32&&stop-progress>9;
+     gait=chase||pace>=(gait===2?8:13)?2:1;
+     const hz=gait===2?Math.min(2.5,1.85+pace*.035):Math.min(1.65,.45+pace*.2);
      stride=(stride+.048*hz*Math.min(dt,24))%48;
-   }else if(t-stepTime>=90||parked&&Math.abs(stop-progress)<.5)gait=0;
+   }
    if(Math.abs(cx-lookX)>=Math.max(4,w*.06)){mirrored=cx>lookX;lookX=cx}
    if(Math.abs(x-cx)>w*.14)west=x>cx;
    if(Math.abs(y-cy)>w*.20)north=y>cy;
-   if(parked&&Math.abs(stop-progress)<1&&Math.abs(x-cx)>w*.2)mirrored=west;
-   return {left:cx-w/2,top:cy-w/2,mirrored,west,north,gait,phase:Math.floor(stride),k:Math.max(0,Math.min(1,(t-lastMotion-255)/120))};
+   if(resting&&Math.abs(x-cx)>w*.2)mirrored=west;
+   pawMix=Math.max(0,pawMix-dt/100,Math.min(1,(age-255)/120));
+   return {left:cx-w/2,top:cy-w/2,mirrored,west,north,gait,phase:Math.floor(stride),k:pawMix};
  }
  return {track};
 }

@@ -16,7 +16,33 @@ let el={},nav=[new El,new El,new El,new El],colors=[new El,new El,new El];
 const doc={documentElement:{clientWidth:1200,clientHeight:780},querySelector(s){return el[s]??=new El},querySelectorAll(s){return s.startsWith('nav')?nav:colors},createElement(){return new El}}
 const script=fs.readFileSync(__dirname+'/../../work/windows/play.js','utf8');
 doc.querySelector('#status').textContent=fs.readFileSync(__dirname+'/play.html','utf8').match(/id="status">([^<]*)</)[1];
-vm.runInNewContext(script,{Math:Object.assign(Object.create(Math),{random:()=>draw}),performance:{now:()=>time},document:doc,requestAnimationFrame:cb=>raf=cb,Image:class{naturalWidth=1536}})
+const context={Math:Object.assign(Object.create(Math),{random:()=>draw}),performance:{now:()=>time},document:doc,requestAnimationFrame:cb=>raf=cb,Image:class{naturalWidth=1536}}
+vm.runInNewContext(script,context)
+for(const ms of [8,16,32])for(const wand of [false,true]){
+ const quiet=context.follower()
+ for(let t=0;t<=1500;t+=ms){
+   const d=t/80%2<1?2:-2
+   const a=quiet.track(t,2800+d,250+d,68,4000,600,wand)
+   assert.equal(a.gait,0)
+ }
+ for(const speed of [10,20,40,80,120]){
+   const trail=context.follower()
+   let previous=4000,phase=0,progress=0
+   for(let t=0;t<=5440;t+=ms){
+     const x=3000-Math.floor(Math.min(4800,t)*speed/1000)
+     const at=trail.track(t,x,250,68,4000,600,wand)
+     assert(at.left<=previous+.001)
+     if(t>=1600&&t<=4800){
+       assert.equal(at.gait,1)
+       progress+=(at.phase-phase+48)%48
+       if(speed===40)assert(Math.abs(at.left+34-x-68)<2)
+     }
+     if(t>=5400)assert.equal(at.gait,0)
+     previous=at.left;phase=at.phase
+   }
+   assert(progress>45)
+ }
+}
 const stage=el['#field'],grid=el['#grid'],ball=el['#yarn'];
 function tick(t,expected){time=t;raf(t);if(expected)assert.equal(el['#status'].textContent,expected)}
 tick(0,'待机');assert.equal(grid.children.length,12);

@@ -31,7 +31,9 @@ sealed class Trail {
     }
     Rectangle screen;
     long last=-1,travel=-1000;
-    Point prior;
+    double priorX,priorY,rate,lead,tau,grace;
+    long pending=-1;
+    bool waiting;
     double progress,lookX,stop,launch,coast;
     public int Spacing=1;
     public int Gait {get;private set;}
@@ -45,9 +47,15 @@ sealed class Trail {
     public bool Flip {get;private set;}
     public bool Left {get;private set;}
     public bool Above {get;private set;}
-    public void Reset(){last=-1;}
+    long lastPaw=-1000;
+    double pawMix;
+    public void Reset(){last=lastPaw=-1000;}
     public Point Settle(long t,Point wide,Point paw){
         double k=Math.Max(0,Math.Min(1,(t-travel-255)/120.0));
+        // Ease away from the I-beam too, so the first slow step cannot
+        // teleport from the paw pose back to the trail.
+        if(t-lastPaw<350)k=Math.Max(k,pawMix-Math.Max(0,t-lastPaw)/100.0);
+        lastPaw=t;pawMix=k;
         k=k*k*(3-2*k);
         return new Point((int)Math.Round(wide.X+(paw.X-wide.X)*k),(int)Math.Round(wide.Y+(paw.Y-wide.Y)*k));
     }
@@ -72,52 +80,73 @@ sealed class Trail {
         bool fresh=last<0||screen!=bounds||now-last>350||size!=n;
         if(fresh){
             first=count=0;screen=bounds;size=n;progress=0;
-            travel=-1000;last=now;launch=0;parked=false;stride=pace=0;Gait=Phase=0;stepTime=-1000;
+            travel=-1000;last=now;launch=0;parked=waiting=false;stride=pace=0;Gait=Phase=0;stepTime=-1000;
+            rate=lead=0;tau=48;grace=16;pending=-1;duration=text?235:340;
+            lastPaw=-1000;
             int sign=p.X+gap+n*.5<bounds.Right?1:-1;
             Push(p.X+sign*gap,p.Y);Push(p.X,p.Y);
             lookX=Get(0).X;Flip=Left=sign<0;Above=false;
         }
         double dt=Math.Min(40,Math.Max(0,now-last));last=now;
         Sample end=Get(count-1);
-        if(Len(p.X-end.X,p.Y-end.Y)>=3){
+        // Start on net displacement, never on accumulated jitter. Once moving,
+        // keep single-pixel samples but require intent before retracing a segment.
+        double dx=p.X-end.X,dy=p.Y-end.Y,distance=Len(dx,dy);
+        var before=Get(count-2);
+        bool starting=now-travel>grace+duration;
+        bool reverse=dx*(end.X-before.X)+dy*(end.Y-before.Y)<0;
+        if(distance<1)pending=-1;
+        else if(pending<0)pending=now;
+        if(distance>=(starting||reverse?6:1)){
+            double interval=Math.Max(1,starting?now-pending+dt:now-travel);
+            double speed=distance/interval;
+            // A long flick should not keep the slow-walk estimator saturated.
+            rate=Math.Min(.32,starting?speed:rate+(speed-rate)*(1-Math.Exp(-interval/100)));
+            pending=-1;
+            double full=Math.Min(96,40+.65*n)*(Spacing==0?.55:Spacing==2?1.55:1);
+            double scale=Math.Min(1,rate/.25);
+            // Ease out of the long running gap when the pointer slows down.
+            lead=Math.Max(full*scale,lead-.24*interval);
+            tau=48+38*(1-scale);
+            grace=16+Math.Min(184,(1-scale)*(54+1.8/Math.Max(.01,rate)));
+            var here=OnPath(progress);
+            waiting=Gait==0&&distance<gap&&Len(p.X-here.X,p.Y-here.Y)<gap-1
+                &&dx*(here.X-end.X)+dy*(here.Y-end.Y)>0;
             // The returning pointer may pass through a waiting cat. Resume at
             // that intersection instead of doubling back over the same ground.
             if(Gait==0&&end.S-progress>gap+5){
-                var a=OnPath(progress);
-                double vx=p.X-end.X,vy=p.Y-end.Y;
-                double k=((a.X-end.X)*vx+(a.Y-end.Y)*vy)/(vx*vx+vy*vy);
-                if(k>=0&&k<=1&&Len(end.X+k*vx-a.X,end.Y+k*vy-a.Y)<3)
-                    progress=end.S+k*Len(vx,vy);
+                double k=((here.X-end.X)*dx+(here.Y-end.Y)*dy)/(distance*distance);
+                if(k>=0&&k<=1&&Len(end.X+k*dx-here.X,end.Y+k*dy-here.Y)<3)
+                    progress=end.S+k*distance;
             }
             Push(p.X,p.Y);end=Get(count-1);travel=now;parked=false;
         }
         double target=Math.Max(Get(0).S,end.S-gap);
-        double extra=Math.Min(96,40+.65*n)*(Spacing==0?.55:Spacing==2?1.55:1);
         long age=now-travel;
         if(age==0){
-            // Keep the normal moving gap. Save the remaining travel at the last input,
-            // not when the OS happens to deliver the first idle frame.
-            double diff=Math.Max(0,target-extra-progress);
-            progress+=diff<.5?diff:diff*(1-Math.Exp(-dt/48));
+            double diff=waiting?0:Math.Max(0,target-lead-progress);
+            progress+=diff*(1-Math.Exp(-dt/tau));
             launch=progress=Math.Max(Get(0).S,progress);
+            duration=text?235:340;
         }else{
             if(!parked){
-                stop=Park(target,p,n,.42*n+edge*(wand?.18:.13));
-                coast=Math.Max(0,Math.Min(stop,target-extra)-launch);
-                duration=text?235:340;
+                stop=waiting?launch:Park(target,p,n,.42*n+edge*(wand?.18:.13));
+                coast=Math.Max(0,Math.Min(stop,target-lead)-launch);
                 parked=true;
             }
-            // Continue the same exponential motion while closing the extra gap.
-            // The latter starts and ends with zero slope and never resets velocity.
-            double k=Math.Max(0,Math.Min(1,(age-16)/(double)duration));
+            double k=Math.Max(0,Math.Min(1,(age-grace)/duration));
             double release=k*k*(6+k*(3*k-8));
-            progress=launch+coast*(1-Math.Exp(-age/48.0)*(1-k*k))
+            progress=launch+coast*(1-Math.Exp(-age/tau)*(1-k*k))
                       +(stop-launch-coast)*release;
         }
-        var c=Center(OnPath(progress),bounds,n);
-        double step=fresh?0:Len(prior.X-c.X,prior.Y-c.Y);
-        Pace=step*16/Math.Max(8,dt);
-        prior=c;
+        // Estimate pace before rounding. Even a 10 px/s walk has many display
+        // frames between visible pixel changes. Clamped edges must stay still.
+        var sample=OnPath(progress);
+        var c=Center(sample,bounds,n);
+        double cx=Math.Max(bounds.Left+n/2,Math.Min(bounds.Right-n/2,sample.X));
+        double cy=Math.Max(bounds.Top+n/2,Math.Min(bounds.Bottom-n/2,sample.Y));
+        Pace=fresh?0:Len(priorX-cx,priorY-cy)*16/Math.Max(1,dt);
+        priorX=cx;priorY=cy;
         if(Math.Abs(c.X-lookX)>=Math.Max(4,n*.06)){
             Flip=c.X>lookX;lookX=c.X;
         }
@@ -125,17 +154,18 @@ sealed class Trail {
         else if(p.X-c.X< -n*.14)Left=false;
         if(p.Y-c.Y>n*.20)Above=true;
         else if(p.Y-c.Y< -n*.20)Above=false;
-        if(parked&&Math.Abs(stop-progress)<1&&Math.Abs(p.X-c.X)>n*.2)Flip=Left;
-        // Filter pixel rounding and pace changes. Cap footfalls in time even on a fast flick.
+        if((Gait==0||parked&&age>grace&&Math.Abs(stop-progress)<1)&&Math.Abs(p.X-c.X)>n*.2)Flip=Left;
         pace+=(Pace-pace)*(1-Math.Exp(-dt/55));
-        if(Pace>0){
-            stepTime=now;
-
-            Gait=(parked&&(age>=48||Gait==2)&&stop-launch>32&&stop-progress>9)||pace>=(Gait==2?8:13)?2:1;
-            double hz=Gait==2?Math.Min(2.5,1.85+pace*.035):Math.Min(1.65,.8+pace*.11);
+        bool arrived=parked&&age>grace&&Math.Abs(stop-progress)<.5;
+        if(Pace>.035)stepTime=now;
+        if(arrived||now-stepTime>=100)Gait=0;
+        else if(Gait!=0||pace>=.09){
+            bool chase=parked&&age>=grace+32&&rate>=.18&&stop-launch>32&&stop-progress>9;
+            Gait=chase||pace>=(Gait==2?8:13)?2:1;
+            double hz=Gait==2?Math.Min(2.5,1.85+pace*.035):Math.Min(1.65,.45+pace*.2);
             stride=(stride+.048*hz*Math.Min(dt,24))%48;
             Phase=(int)stride;
-        }else if(now-stepTime>=90||parked&&Math.Abs(stop-progress)<.5)Gait=0;
+        }
         return new Point(c.X-n/2,c.Y-n/2);
     }
     static void Check(bool ok){if(!ok)throw new InvalidOperationException("Trail placement");}
@@ -251,6 +281,50 @@ sealed class Trail {
                 if(t%32==0)window=gap;
                 if(t>=384)Check(gap==52&&a.Gait==0);
                 prevGap=gap;
+            }
+        }
+        // A flick easing into a slow walk must decelerate without a second burst.
+        var mixed=new Trail();
+        var field=new Rectangle(0,0,6000,800);
+        int lastX=6000;
+        for(int t=-640;t<=1600;t+=8){
+            int x=2500-(t<=0?t*3:t/25);
+            var at=mixed.Track(t+640,new Point(x,400),field,68,32,true);
+            Check(at.X<=lastX);
+            if(t>=240)Check(mixed.Gait==1&&lastX-at.X<=4);
+            if(t>=800)Check(Math.Abs(at.X+34-x-69)<=2);
+            lastX=at.X;
+        }
+        // Stay still for bounded hand jitter. Continuous low speeds should walk
+        // across repeated integer coordinates, never sprint or enter idle.
+        foreach(int ms in new[]{8,16,32})
+        foreach(int spacing in new[]{0,1,2})
+        foreach(bool text in new[]{false,true}){
+            var b=new Rectangle(0,0,4000,800);
+            var a=new Trail{Spacing=spacing};
+            Point start=a.Track(0,new Point(3000,400),b,68,32,!text,text);
+            for(int t=ms;t<=1200;t+=ms){
+                int j=t/80%2==0?2:-2;
+                Check(a.Track(t,new Point(3000+j,400-j),b,68,32,!text,text)==start&&a.Gait==0);
+            }
+            foreach(int speed in new[]{10,20,40,80,120}){
+                a.Reset();int phases=0,previous=0,prevX=4000;
+                Point p=Point.Empty;
+                for(int t=0;t<=4800;t+=ms){
+                    p=new Point(3000-t*speed/1000,400);
+                    var at=a.Track(t,p,b,68,32,!text,text);
+                    Check(at.X<=prevX&&at.Y==366);
+                    if(t>=1600){
+                        Check(a.Gait==1);
+                        phases+=(a.Phase-previous+48)%48;
+                        if(speed==40)Check(at.X+34-p.X<80);
+                    }
+                    previous=a.Phase;prevX=at.X;
+                }
+                Check(phases>45);
+                for(int t=4800+ms;t<=5440;t+=ms)
+                    prevX=a.Track(t,p,b,68,32,!text,text).X;
+                Check(prevX+34-p.X==52&&a.Gait==0);
             }
         }
         using(var w=new StreamWriter("trail-path.csv")){

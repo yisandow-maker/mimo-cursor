@@ -626,7 +626,7 @@ class Mimo:Form{
         }
         bool fresh;
         using(var one=new Mutex(true,@"Local\Mimo.CatPointer.20261226",out fresh)){
-            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v9.exe。","Mimo");return 0;}
+            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v10.exe。","Mimo");return 0;}
             var app=new Mimo(false);
             try{
                 Application.ThreadException+=delegate(object sender,ThreadExceptionEventArgs e){

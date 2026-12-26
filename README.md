@@ -141,8 +141,8 @@ py -3.12 -m venv .venv
 
 | 文件 | 用法 |
 | --- | --- |
-| `result/Mimo-Ragdoll-v9.html` | 双击用浏览器试玩，不更改系统指针 |
-| `result/Mimo-Ragdoll-v9.exe` | 双击启动桌面版。双击托盘猫咪换猫，右键打开设置 |
+| `result/Mimo-Ragdoll-v10.html` | 双击用浏览器试玩，不更改系统指针 |
+| `result/Mimo-Ragdoll-v10.exe` | 双击启动桌面版。双击托盘猫咪换猫，右键打开设置 |
 
 网页里可以拖毛线球、点桌上的文件，还能打开「动作图鉴」和「指针图鉴」。这些互动只在网页中生效。
 
