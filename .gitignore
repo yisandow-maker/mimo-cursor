@@ -1,0 +1,19 @@
+# Local builds and development tools
+/result/
+/work/
+/_control/
+/history/
+/build/
+*.app/
+*.exe
+*.zip
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

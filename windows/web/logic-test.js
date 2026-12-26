@@ -1,0 +1,110 @@
+// Pure JS unit tests for the standalone animation controller, using in-memory fake clock and event targets. No browser or OS input.
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
+let time=0,raf,draw=0;
+class El{
+ constructor(){this.style={};this.classList={toggle:(key,on)=>this[key]=on};this.clientHeight=420;this.clientWidth=880;this.offsetWidth=128;this.children=[]}
+ append(...c){this.children.push(...c)}
+ replaceChildren(){this.children=[]}
+ setPointerCapture(){}
+ addEventListener(event,cb){this[event]=cb}
+ contains(el){return el===this}
+ closest(){return null}
+ getBoundingClientRect(){return {width:880,height:420,left:0,top:0}}
+ getContext(){return {clearRect(){},save(){},scale(){},translate(){},restore(){},drawImage(img,x,y){assert(x>=0&&x<1536&&y>=0&&y<3840)}}}
+}
+let el={},nav=[new El,new El,new El,new El],colors=[new El,new El,new El];
+const doc={documentElement:{clientWidth:1200,clientHeight:780},querySelector(s){return el[s]??=new El},querySelectorAll(s){return s.startsWith('nav')?nav:colors},createElement(){return new El}}
+const script=fs.readFileSync(__dirname+'/../../work/windows/play.js','utf8');
+doc.querySelector('#status').textContent=fs.readFileSync(__dirname+'/play.html','utf8').match(/id="status">([^<]*)</)[1];
+vm.runInNewContext(script,{Math:Object.assign(Object.create(Math),{random:()=>draw}),performance:{now:()=>time},document:doc,requestAnimationFrame:cb=>raf=cb,Image:class{naturalWidth=1536}})
+const stage=el['#field'],grid=el['#grid'],ball=el['#yarn'];
+function tick(t,expected){time=t;raf(t);if(expected)assert.equal(el['#status'].textContent,expected)}
+tick(0,'待机');assert.equal(grid.children.length,12);
+tick(3700,'坐下');tick(12100,'趴下');tick(13100,'睡觉')
+let e={target:stage,clientX:317,clientY:215,preventDefault(){}};
+stage.onpointermove(e);tick(13120,'醒来');
+tick(14000);stage.onpointermove(e);tick(14010,'走路');
+assert.equal(el['#tip'].style.visibility,'hidden');
+el['#showTip'].checked=true;tick(14010);assert.equal(stage.quiet,true);
+el['#showTip'].checked=false;assert(!el['#kitty'].style.transform.includes('NaN'));
+e.clientX+=80;stage.onpointermove(e);tick(14020,'奔跑');
+for(let j=0;j<3;j++){time=14030+j*500;stage.onpointerdown({...e,button:j});tick(14050+j*500,['左爪','双爪','右爪'][j])}
+stage.onpointerdown({...e,target:ball});e.clientX=190;stage.onpointermove(e);tick(16000,'伸懒腰');assert.equal(ball.style.left,'190px');stage.onpointerup(e)
+stage.wheel({...e,deltaY:120});tick(16050,'打滚');
+colors[1].onclick();tick(16100,'呼噜转身');assert.equal(grid.children.at(-1).children[1].textContent,'换成布偶')
+nav[1].onclick();assert.equal(grid.children.length,16);tick(16500)
+nav[2].onclick();assert.equal(el['#guide'].hidden,false)
+nav[3].onclick();tick(16700);assert.equal(el['#catalog'].hidden,false);
+let old=el['#loading'].style.cursor;tick(17100);assert.notEqual(el['#loading'].style.cursor,old);
+assert(el['#paw'].style.cursor.endsWith('11 3,auto'));assert(el['#waiting'].style.cursor.endsWith('16 16,auto'));
+let box=el['#probe input'],pat=el['#pat'];box.onpointerenter(e);tick(18180);
+assert.equal(pat.key,'1-44');assert.equal(pat.hidden,false);
+box.onpointerdown(e);box.onpointermove({...e,clientX:e.clientX+9});tick(18230);assert.equal(pat.hidden,true);
+box.onpointerup(e);tick(18260);assert.equal(pat.hidden,false);
+box.onpointerdown(e);box.onpointerup(e);tick(18650);assert.equal(pat.key,'1-85');
+box.onpointerleave();tick(18800);assert.equal(pat.hidden,true);
+nav[0].onclick();assert.equal(stage.hidden,false)
+colors[2].onclick();nav[1].onclick();tick(18900);assert.equal(grid.children.length,18)
+assert.equal(grid.children[16].children[1].textContent,'钻纸箱')
+assert.equal(grid.children[17].children[1].textContent,'摊开晒肚皮')
+assert(grid.children[16].children[0].key.startsWith('24/'))
+nav[3].onclick();box.onpointerenter(e);tick(19980);assert.equal(pat.key,'2-44')
+colors[0].onclick();nav[1].onclick();tick(20300);assert.equal(grid.children.length,16)
+nav[0].onclick();colors[2].onclick();tick(50299,'睡觉');tick(50300,'钻纸箱')
+assert(el['#kitty'].key.startsWith('26/0/'));tick(50924);assert(el['#kitty'].key.startsWith('24/0/'))
+tick(70000,'钻纸箱');stage.onpointermove(e);tick(70001,'爬出纸箱');assert(el['#kitty'].key.startsWith('28/0/'))
+tick(70315,'待机');draw=.5;tick(100000,'摊开晒肚皮')
+tick(100208);stage.onpointermove(e);tick(100209,'翻身起来');assert(el['#kitty'].key.startsWith('29/7/'))
+tick(100600,'待机');draw=.95;tick(130210,'睡觉');draw=.5;tick(195000,'睡觉')
+stage.onpointermove(e);tick(225000,'摊开晒肚皮');stage.onpointerdown({...e,button:0});tick(225001,'左爪')
+for(let g=0;g<3;g++){
+ nav[0].onclick();colors[g].onclick();tick(time+1500);
+ let X=240,Y=128;
+ function step(dx,dy){
+   X+=dx;Y+=dy;time+=16;stage.onpointermove({...e,clientX:X,clientY:Y});tick(time);
+   let kitty=el['#kitty'],[x,y]=kitty.style.transform.match(/-?\d+/g).map(Number);
+   return [x+64,y+64,kitty.key.endsWith('/true')];
+ }
+ step(0,0);
+ for(let i=0;i<80;i++){
+   const [x,y,flip]=step(5,0);assert.equal(y,128);
+   if(i>56)assert(x<X-160&&flip)
+ }
+ for(let i=0;i<40;i++){
+   const [x,y]=step(0,5);
+   if(!i)assert(x<X&&y===128);
+   assert(x===640||y===128);
+ }
+ for(let i=0;i<40;i++){
+   const [x,y]=step(0,-5);assert.equal(x,640);
+   if(i>25)assert(y>Y)
+ }
+ for(let i=0;i<80;i++){
+   const [x,y,flip]=step(-5,0);
+   if(i>44)assert(x>X+160&&!flip&&y===128)
+ }
+ for(let i=0;i<40;i++){
+   const [x,y]=step(4,4);
+   if(i>34)assert.equal(x-240,y-128)
+ }
+ const gapNow=()=>{const [a,b]=el['#kitty'].style.transform.match(/-?\d+/g).map(Number);return Math.hypot(a+64-X,b+64-Y)};
+ const moving=gapNow();assert(moving>=170);
+ for(let i=0;i<38;i++){
+   tick(time+16);
+   if(i===6){assert(gapNow()>130&&gapNow()<moving-20);assert(el['#kitty'].key.match(/^2[0-3]\//))}
+   if(i===18)assert(gapNow()>=80&&gapNow()<95);
+ }
+ assert(Math.abs(gapNow()-81)<2);
+ const frozen=el['#kitty'].style.transform;tick(time+32);assert.equal(el['#kitty'].style.transform,frozen)
+ for(let i=0;i<12;i++)step(32,0);
+ let previous=gapNow();
+ for(let i=1;i<=12;i++){
+   tick(time+32);
+   let gap=gapNow();
+   if(i<=5)assert(previous-gap>=5);
+   assert(gap<=previous&&gap>=80);
+   previous=gap;
+ }
+ assert(Math.abs(previous-81)<2);
+}
+console.log('PASS: 3 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box & belly, three cats, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')
