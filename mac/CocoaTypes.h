@@ -70,6 +70,16 @@ extern NSString * const NSRunLoopCommonModes;
 +(NSArray*)screens;
 -(NSRect)frame;
 @end
+@interface NSGraphicsContext:NSObject
++(void)saveGraphicsState;
++(void)restoreGraphicsState;
+@end
+@interface NSAffineTransform:NSObject
++(instancetype)transform;
+-(void)translateXBy:(double)x yBy:(double)y;
+-(void)scaleXBy:(double)x yBy:(double)y;
+-(void)concat;
+@end
 @interface NSView:NSObject
 -(instancetype)initWithFrame:(NSRect)r;
 -(void)setNeedsDisplay:(BOOL)v;
@@ -98,6 +108,7 @@ extern NSString * const NSRunLoopCommonModes;
 @interface NSMenuItem:NSObject
 +(NSMenuItem*)separatorItem;
 -(void)setTitle:(NSString*)s;
+-(void)setHidden:(BOOL)b;
 -(void)setTarget:(id)t;
 -(void)setState:(NSInteger)v;
 -(void)setTag:(NSInteger)t;

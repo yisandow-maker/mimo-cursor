@@ -5,6 +5,7 @@
 #import <Cocoa/Cocoa.h>
 #endif
 #include "Motion.h"
+#include <stdlib.h>
 static NSString *resource(NSString *name){
     return [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:name];
 }
@@ -14,8 +15,10 @@ static NSImage *picture(NSString *name,int w,int h){
 }
 static long long clockMS(void){return (long long)([NSProcessInfo processInfo].systemUptime*1000);}
 static int scrollStep;
-static NSImage *sprites[2],*toys;
-static int catIndex,ginger,feather,showWand=1,catWidth=68,wandType;
+static NSImage *sprites[3],*toys,*charms,*paws;
+static int skin=2,flip,pat;
+static BOOL isDog(void){return skin==2;}
+static int catIndex,feather,showWand=1,catWidth=68,wandType;
 static double offsetX,offsetY,toyX,toyY;
 @interface PlayView:NSView
 @end
@@ -24,12 +27,19 @@ static double offsetX,offsetY,toyX,toyY;
 -(void)drawRect:(NSRect)rect{
     NSRectFillUsingOperation(rect,0);
     int f=catIndex;
-    NSRect source=NSMakeRect(128*(f%12),128*(23-f/12),128,128);
-    [sprites[ginger] drawInRect:NSMakeRect(offsetX,offsetY,catWidth,catWidth)
-                    fromRect:source operation:2 fraction:1.0];
-    if(showWand&&toyX<124&&toyY>0){
+    int rows=pat?20:isDog()?45:24;
+    NSRect source=NSMakeRect(128*(f%12),128*(rows-1-f/12),128,128);
+    if(flip){
+        [NSGraphicsContext saveGraphicsState];
+        NSAffineTransform *tr=[NSAffineTransform transform];
+        [tr translateXBy:2*offsetX+catWidth yBy:0];[tr scaleXBy:-1 yBy:1];[tr concat];
+    }
+    [(pat?paws:sprites[skin]) drawInRect:NSMakeRect(offsetX,offsetY,catWidth,catWidth)
+                     fromRect:source operation:2 fraction:1.0];
+    if(flip)[NSGraphicsContext restoreGraphicsState];
+    if(showWand){
         NSRect tile=NSMakeRect(64*(feather%6),64*(15-4*wandType-feather/6),64,64);
-        [toys drawInRect:NSMakeRect(toyX,toyY,28,28) fromRect:tile operation:2 fraction:1.0];
+        [(isDog()?charms:toys) drawInRect:NSMakeRect(toyX,toyY,28,28) fromRect:tile operation:2 fraction:1.0];
     }
 }
 @end
@@ -43,7 +53,9 @@ static double offsetX,offsetY,toyX,toyY;
     id wheel;Motion motion;NSPoint prev;NSPoint prevPos;NSRect area;
     BOOL paused,insideMenu,shown,calm;int dirty;
     long long checkCursor,checkScreen;int role;
-    NSMenuItem *widthItems[4];
+    NSMenuItem *widthItems[4],*companions[3],*actions[5],*toyItem,*soundItem;
+    long long textSince;
+    Trail trail;
 }
 @end
 static int sizes[]={52,68,84,104};
@@ -84,8 +96,22 @@ static int activeRole(void){
     if(paused)[self hide];else play(&motion,0,clockMS(),0);
 }
 -(void)color:(NSMenuItem*)sender{
-    ginger=!ginger;[sender setTitle:ginger?@"切换为黑猫":@"切换为橘猫"];
+    skin=(int)[sender tag];
+    for(int j=0;j<3;j++)[companions[j] setState:j==skin];
+    for(int j=0;j<5;j++)[actions[j] setHidden:!isDog()];
+    [toyItem setTitle:isDog()?@"显示小兔公仔":@"显示逗猫棒挂件"];
+    [soundItem setTitle:isDog()?@"汪一声（无声）":@"喵一声（无声）"];
+    motion=(Motion){.dog=isDog()};trail=(Trail){0};textSince=0;
     play(&motion,calm?0:12,clockMS(),calm?0:1080);dirty=1;
+}
+-(void)demo:(NSMenuItem*)sender{
+    int n=(int)[sender tag];long long now=clockMS();
+    play(&motion,0,now,0);
+    if(n<=2)scene(&motion,n,now,1);
+    if(n==3)play(&motion,19,now,3700);
+    if(n==4){motion.reverse=0;play(&motion,15,now,768);}
+    if(n==5)play(&motion,18,now,960);
+    dirty=1;
 }
 -(void)quiet:(NSMenuItem*)sender{
     calm=!calm;[sender setState:calm];play(&motion,0,clockMS(),0);dirty=1;
@@ -97,7 +123,7 @@ static int activeRole(void){
 }
 -(void)meow:(id)sender{(void)sender;play(&motion,14,clockMS(),1140);}
 -(void)reveal:(id)sender{
-    (void)sender;[[NSWorkspace sharedWorkspace] selectFile:resource(@"Mimo.cape") inFileViewerRootedAtPath:@""];
+    (void)sender;[[NSWorkspace sharedWorkspace] selectFile:resource(isDog()?@"Plush.cape":@"Mimo.cape") inFileViewerRootedAtPath:@""];
 }
 -(void)quit:(id)sender{(void)sender;[[NSApplication sharedApplication] terminate:nil];}
 -(void)applicationWillTerminate:(NSNotification*)note{(void)note;if(wheel)[NSEvent removeMonitor:wheel];}
@@ -105,17 +131,30 @@ static int activeRole(void){
     (void)note;
     sprites[0]=picture(@"ink.png",1536,3072);
     sprites[1]=picture(@"ginger.png",1536,3072);
+    sprites[2]=picture(@"dog.png",1536,5760);
+    paws=picture(@"dog-paw.png",1536,2560);
+    charms=picture(@"charms.png",384,1024);
+    motion.dog=1;
     toys=picture(@"toys.png",384,1024);
     status=[[[NSStatusBar systemStatusBar] statusItemWithLength:-1.0] retain];
-    NSImage *glyph=picture(@"bar.png",20,18);
+    NSImage *glyph=picture(@"pup-bar.png",20,18);
     [glyph setTemplate:YES];
     if(glyph)[[status button] setImage:glyph];else [[status button]setTitle:@"Mimo"];
-    [[status button]setToolTip:@"Mimo · 猫咪指针"];
+    [[status button]setToolTip:@"Mimo 1.2.2 · 桌面伙伴"];
     menu=[[NSMenu alloc]initWithTitle:@"Mimo"];[menu setDelegate:self];[menu setAutoenablesItems:NO];
-    [self item:@"切换为橘猫" action:@selector(color:)];
-    [[self item:@"显示逗猫棒挂件" action:@selector(wand:)] setState:1];
+    NSString *names[]={@"黑猫",@"橘猫",@"雪纳瑞"};
+    for(int j=2;j>=0;j--){
+        companions[j]=[self item:names[j] action:@selector(color:)];
+        [companions[j] setTag:j];[companions[j] setState:j==skin];
+    }
+    [menu addItem:[NSMenuItem separatorItem]];
+    toyItem=[self item:@"显示小兔公仔" action:@selector(wand:)];[toyItem setState:1];
     [self item:@"减少动作" action:@selector(quiet:)];
-    [self item:@"喵一声（无声）" action:@selector(meow:)];
+    soundItem=[self item:@"汪一声（无声）" action:@selector(meow:)];
+    NSString *demos[]={@"叼公仔邀你抢",@"歪头听声",@"抱公仔睡觉",@"追尾巴",@"扭屁股扑击"};
+    for(int j=0;j<5;j++){
+        actions[j]=[self item:demos[j] action:@selector(demo:)];[actions[j] setTag:j+1];
+    }
     [menu addItem:[NSMenuItem separatorItem]];
     NSString *labels[]={@"小号 · 52",@"标准 · 68",@"大号 · 84",@"特大 · 104"};
     for(int j=0;j<4;j++){
@@ -126,7 +165,7 @@ static int activeRole(void){
     [self item:@"在访达中显示 Mousecape 主题" action:@selector(reveal:)];
     [self item:@"暂停并隐藏" action:@selector(togglePause:)];
     [self item:@"退出 Mimo" action:@selector(quit:)];[status setMenu:menu];
-    NSRect frame=NSMakeRect(0,0,152,132);
+    NSRect frame=NSMakeRect(0,0,384,384);
     panel=[[NSPanel alloc] initWithContentRect:frame styleMask:128 backing:2 defer:NO];
     [panel setOpaque:NO];[panel setBackgroundColor:[NSColor clearColor]];
     [panel setIgnoresMouseEvents:YES];[panel setHasShadow:NO];[panel setHidesOnDeactivate:NO];
@@ -154,25 +193,47 @@ static int activeRole(void){
         }checkScreen=t+1500;
     }
     motion.scroll=scrollStep;scrollStep=0;
+    if(motion.dog&&!motion.rest&&t-motion.last>=30000)motion.roll=(int)arc4random_uniform(10);
+    if(role!=1)textSince=0;
+    else if(!textSince)textSince=t;
     step(&motion,t,q.x-prev.x,q.y-prev.y,keys,calm);prev=q;
     if(role==3||(role==1&&(keys&1))){[self hide];return;}
-    int next=role==1?36:motion.index;
+    int next=!isDog()&&role==1?36:motion.index;
     int kind=role==1?1:role==2?2:0;
     int frame=calm||kind==1?0:(int)(t/(kind==2?67:50)%24);
-    NSPoint origin=NSMakePoint(round(q.x+9),round(q.y-127));
-    double x=showWand?24:8,y=125-catWidth-(role?16:3);
-    double horizontal=fmax(0,origin.x+x+catWidth-area.origin.x-area.size.width);
-    x-=horizontal;y-=fmin(27,horizontal);
-    if(origin.y+y<area.origin.y)y=area.origin.y-origin.y;
-    if(horizontal>0||origin.y+96<area.origin.y){
-        double ox=origin.x,oy=origin.y;
-        origin.x=fmin(origin.x,area.origin.x+area.size.width-152);
-        origin.y=fmax(origin.y,area.origin.y);
-        x+=ox-origin.x;y+=oy-origin.y;
+    int usePaw=isDog()&&role==1&&motion.row<4;
+    int mirror=isDog()&&(motion.row==15?motion.reverse:motion.right&&next<516);
+    double n=catWidth;
+    double left=area.origin.x,bottom=area.origin.y,right=left+area.size.width,top=bottom+area.size.height;
+    double wx=q.x+10,wy=q.y-32;
+    if(wx+28>right)wx=q.x-35;
+    if(wy<bottom)wy=q.y+7;
+    double x=q.x+(showWand?33:16),y=q.y-n-(role?18:4);
+    if(isDog()){
+        Sample loc=follow(&trail,q.x,q.y,t,calm||usePaw,motion.right);
+        double gap=showWand?29:10;
+        x=loc.x-n*.5+trail.side*(n*.5+gap);y=loc.y-n-6;
+        if(motion.row==18){
+            double jump=fmin(1,fmin((next-456)/12.,fmax(0,(502-next)/15.)));
+            x+=(motion.right?-1:1)*jump*n*.62;
+        }
+        if(usePaw){
+            mirror=q.x+n>right;
+            int above=q.y-n*.74<bottom;
+            long long age=t-textSince,cycle=(age+4800)%5280;
+            next=calm?0:cycle<1440?24+(int)(cycle/30):(int)(age/100%24);
+            if(above)next+=120;
+            wx=q.x-14;wy=q.y+(above?0:-27);
+            x=q.x-n*(mirror?111:17)/128.;y=q.y+(above?14:-14)-n*(above?28:84)/128.;
+        }
     }
+    x=round(fmax(left,fmin(right-n,x)));y=round(fmax(bottom,fmin(top-n,y)));
+    wx=round(fmax(left,fmin(right-28,wx)));wy=round(fmax(bottom,fmin(top-28,wy)));
+    NSPoint origin=NSMakePoint(round(fmin(x,wx)-4),round(fmin(y,wy)-4));
     if(!sameLocation(origin,prevPos)||!shown){[panel setFrameOrigin:origin];prevPos=origin;}
-    double wx=round(q.x+12)-origin.x,wy=round(q.y-31)-origin.y;
-    if(!shown||dirty||catIndex!=next||wandType!=kind||(showWand&&frame!=feather)||x!=offsetX||y!=offsetY||wx!=toyX||wy!=toyY){
+    x-=origin.x;y-=origin.y;wx-=origin.x;wy-=origin.y;
+    if(!shown||dirty||catIndex!=next||flip!=mirror||pat!=usePaw||wandType!=kind||(showWand&&frame!=feather)||x!=offsetX||y!=offsetY||wx!=toyX||wy!=toyY){
+        flip=mirror;pat=usePaw;
         toyX=wx;toyY=wy;
         catIndex=next;wandType=kind;feather=frame;offsetX=x;offsetY=y;dirty=0;
         [canvas setNeedsDisplay:YES];

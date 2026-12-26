@@ -164,13 +164,17 @@ py -3.12 -m venv .venv
 
 ### macOS
 
-Mac 版使用系统原指针，提供黑猫和橘猫，跟随动作与 Windows 版有差异。需要 Xcode 命令行工具。在仓库根目录运行以下命令。
+Mac 版默认是雪纳瑞。解压 macOS 包，拖动 `Mimo.app` 到「应用程序」，打开后点菜单栏的狗狗图标。可点播叼公仔邀抢、歪头、抱着睡觉、追尾巴和扑击，也可以切换黑猫、橘猫。详见 [Mac 使用说明](mac/使用说明.txt)。
+
+默认保留系统指针，旁边显示会晃的小兔。想换成整套公仔指针可以选用 [Plush.cape](mac/Resources/Plush.cape)。系统指针由 Mousecape 管理，切换伙伴或退出应用时不会自动还原。
+
+需要自行编译时，先安装 Xcode 命令行工具，再在仓库根目录运行以下命令。
 
 ```sh
 zsh mac/Build.command
 ```
 
-脚本先测试动作控制器，再将应用生成到 `build/` 的独立子目录中，并打印路径。应用仅在本地临时签名，未经 Apple 公证。尚未完成 Mac 真机验证。可选的 [Mousecape 主题](mac/Resources/Mimo.cape) 需另行导入和还原。
+脚本先测试动作控制器，再将应用生成到 `build/` 的独立子目录中，并打印路径。应用仅在本地临时签名，未经 Apple 公证。尚未完成 Mac 真机验证。仓库已附构建所需的图集。更新绘图后，可在 Windows 完成动画构建后运行 `python mac/prepare.py` 刷新 Mac 雪纳瑞素材。
 
 ## 数据与源码
 

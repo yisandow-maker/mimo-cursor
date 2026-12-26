@@ -9,7 +9,7 @@
 	<key>CFBundleExecutable</key>
 	<string>Mimo</string>
 	<key>CFBundleIconFile</key>
-	<string>Mimo.icns</string>
+	<string>Pup.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.mimo.feather.companion</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.2.2</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>122</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>
 	<key>LSMultipleInstancesProhibited</key>

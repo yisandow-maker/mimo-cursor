@@ -1,14 +1,76 @@
 // Pure motion controller. Time is monotonic milliseconds and distances are Mac screen points.
 #include <math.h>
+
+// Interpolate the recent pointer path. Catch up quickly at slow speeds.
+// Keep a bounded separation so the toy and dog share one transparent panel.
+typedef struct {double x,y; long long t;} Sample;
+typedef struct {Sample history[16];int count;double side;} Trail;
+static Sample follow(Trail *path,double x,double y,long long t,int immediate,int right){
+    Sample now={x,y,t},p=now;
+    Sample *s=path->history;
+    int n=path->count;
+    if(n&&t-s[n-1].t>200)n=0;
+    double dt=n?t-s[n-1].t:16;
+    double side=right?-1:1;
+    if(!n||immediate)path->side=side;
+    else path->side+=(side-path->side)*(1-exp(-dt/68.));
+    if(n==16){for(int j=1;j<16;j++)s[j-1]=s[j];n--;}
+    s[n++]=now;path->count=n;
+    if(immediate)return now;
+    long long target=t-110;
+    for(int j=n-2;j>=0;j--){
+        if(s[j].t<=target&&s[j+1].t>s[j].t){
+            double a=(target-s[j].t)/(double)(s[j+1].t-s[j].t);
+            p.x=s[j].x+(s[j+1].x-s[j].x)*a;p.y=s[j].y+(s[j+1].y-s[j].y)*a;
+            break;
+        }
+        p=s[j];
+    }
+    double distance=hypot(p.x-x,p.y-y);
+    double k=distance>115?115/distance:fmin(1,distance/45);
+    p.x=x+(p.x-x)*k;p.y=y+(p.y-y)*k;
+    return p;
+}
 typedef struct {
     long long start,last,until,travel,lastFrame,turnTime,nextShake,downAt;
     int row,index,dir,turns,reverse,dragged,scroll;
     unsigned buttons;
     double speed,peak;
+    int dog,right,rest,preview,exitFrame,roll;
+    long long began,leave,burst,cooldown;
+    double sprint;
 } Motion;
 static const int durations[]={192,66,40,170,78,83,165,53,37,37,39,75,90,96,95,42};
 static void play(Motion *m,int r,long long t,int delay){
+    m->rest=m->preview=0;
     m->row=r;m->index=0;m->start=t;m->last=t;m->until=t+delay;
+}
+// 16 and 17 are the two rest scenes. An input resumes from the
+// corresponding exit pose even if the dog was still getting up.
+static void scene(Motion *m,int choice,long long t,int preview){
+    m->rest=choice;m->began=t;m->preview=preview;m->leave=-1;
+}
+static int resting(Motion *m,long long t,int moved,int calm){
+    if(!m->dog)return 0;
+    if(calm&&!m->preview)m->rest=0;
+    if(moved&&m->rest<0)m->rest=0;
+    if(!calm&&!m->rest&&!moved&&!m->buttons&&t-m->last>=30000)
+        scene(m,m->roll<4?1:m->roll<8?2:-1,t,0);
+    if(m->rest<=0)return 0;
+    long long age=t-m->began;
+    if(m->leave<0&&(moved||(m->preview&&age>=4600))){
+        m->leave=m->preview&&age>=4600?m->began+4600:t;
+        m->exitFrame=age<624?11-(int)(age/52):0;
+    }
+    m->row=15+m->rest;
+    if(m->leave>=0){
+        int f=m->exitFrame+(int)((t-m->leave)/26);
+        if(f>=12){play(m,0,t,0);return 0;}
+        m->index=336+(m->rest-1)*12+f;
+    }else if(age<624)m->index=312+(m->rest-1)*12+(int)(age/52);
+    else if(m->rest==1)m->index=408+(int)((age-624)/40%48);
+    else m->index=300+(int)((age-624)/160%12);
+    return 1;
 }
 static void step(Motion *m,long long t,double dx,double dy,unsigned buttons,int calm){
     const double d=hypot(dx,dy);
@@ -20,11 +82,26 @@ static void step(Motion *m,long long t,double dx,double dy,unsigned buttons,int 
         m->downAt=t;m->dragged=0;
         play(m,(newPress&4)||((buttons&3)==3)?10:(newPress&2)?9:8,t,450);
     }else if(m->scroll&&!calm){
-        m->reverse=m->scroll<0;
-        if(m->row!=15||t>=m->until)play(m,15,t,504);
+        int right=m->scroll<0;
+        if(m->row!=15||t>=m->until)play(m,15,t,m->dog?768:504);
+        else if(m->dog){
+            if(right!=m->reverse)m->start=t-(800-(t-m->start)%768)%768;
+            m->until=m->start+((t-m->start+100)/768+1)*768;
+        }
+        m->reverse=right;
         m->last=t;
     }else if(d>.15&&(m->row==6||m->row==5)&&t>=m->until)play(m,7,t,590);
+    int scrolled=m->scroll!=0;
     m->scroll=0;m->buttons=buttons;
+    if(resting(m,t,d>.15||buttons||scrolled,calm))return;
+    if(m->dog&&fabs(dx)>2)m->right=dx>0;
+    if(m->dog&&!calm&&!buttons&&!scrolled&&m->row<=2&&t>=m->until){
+        if(t-m->burst>165){m->burst=t;m->sprint=0;}
+        if(d<220)m->sprint+=d;
+        if(m->sprint>210&&m->speed>19&&t>=m->cooldown){
+            play(m,18,t,960);m->cooldown=t+8000;m->sprint=0;
+        }
+    }else m->sprint=0;
     if(!(buttons&1))m->dragged=0;
     if(d>.15){
         m->last=m->travel=t;
@@ -47,7 +124,16 @@ static void step(Motion *m,long long t,double dx,double dy,unsigned buttons,int 
               still>=13000?6:still>=12000?5:still>=3600?3:0;
         if(r!=m->row){m->row=r;m->start=t;}
     }
+    if(m->dog&&m->row==19){
+        long long age=t-m->start;
+        m->index=age<996?60+(int)(age/83):age<3200?(m->right?516:72)+(int)((age-996)/165%12):84+(int)((age-3200)/53%12);
+        return;
+    }
+    if(m->dog&&m->row==18){m->index=456+(int)((t-m->start)/16%60);return;}
+    if(m->dog&&m->row==15){m->index=360+(int)((t-m->start)/16%48);return;}
     int frame=(int)((t-m->start)/durations[m->row]%12);
     if(m->row==1||m->row==2)m->index=192+(m->row-1)*48+(int)((t-m->start)*4/durations[m->row]%48);
     else m->index=m->row*12+((m->row==15&&m->reverse)?11-frame:frame);
+    if(m->dog&&m->right&&(m->row==6||m->row==14))
+        m->index=(m->row==6?516:528)+frame;
 }
