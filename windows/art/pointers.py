@@ -22,7 +22,7 @@ def ear(pic,left=17,top=0):
         xs=[x for x in range(left,46) if a.getpixel((x,y))>172]
         if xs:return (sum(xs)//len(xs),y)
     raise ValueError('No tip')
-def pointer(ix,g,f,live=False):
+def pointer(ix,g,f,live=False,portrait=None):
     n=128
     im=Image.new('RGBA',(n,n));d=ImageDraw.Draw(im)
     ink='#19171d';white='#fffefa';gold='#ffcb55' if not g else '#ffc576'
@@ -38,6 +38,9 @@ def pointer(ix,g,f,live=False):
     def badge(x,y,r=20):
         circ(x,y,r+3,white);circ(x,y,r,ink);circ(x,y,r-4,gold)
     def head(x,y,r):
+        if portrait is not None:
+            im.alpha_composite(resize(portrait,r*2),(x-r,y-r))
+            return
         if g>=2:
             m=spr(g,3,0).crop((12,24,77,89))
             im.alpha_composite(resize(m,r*2),(x-r,y-r))

@@ -41,7 +41,7 @@ def finish(mirror=False,air=0,letter=None):
         oval(x,28,2,2,coal)
     return im.resize((128,128),Image.Resampling.LANCZOS)
 
-def face(x,y,turn=.5,tilt=0,blink=False,pant=0,ear=0):
+def face(x,y,turn=.5,tilt=0,blink=False,pant=0,ear=0,away=0):
     layer=blank()
     r.d=ImageDraw.Draw(layer)
     def fur(color,*pts):
@@ -57,6 +57,16 @@ def face(x,y,turn=.5,tilt=0,blink=False,pant=0,ear=0):
         fur(dark,13,-18,18,-24-e,28,-21-e,31,-17-e,31,-12-e,28,-5-e,24,-5-e,20,-6,17,-12,13,-18)
         fur('#777984',12,-17,18,-25-e,27,-21-e,30,-17-e,25,-19-e,19,-13,19,-9,17,-13,15,-16,12,-17)
         fur(coal,14,-17,20,-22-e,25,-18-e,29,-16-e,28,-14,24,-8,21,-7)
+    if away:
+        # The dog's ears remain visible as the muzzle goes round the far side.
+        if away>=1:
+            r.cat.alpha_composite(spin(layer,tilt,x,y))
+            r.d=ImageDraw.Draw(r.cat)
+            return
+        back=layer
+        layer=blank()
+        r.d=ImageDraw.Draw(layer)
+        turn-=away*.35
     x-=6*(1-turn)
     for j in (-1,1):
         dx=x+j*(10+turn)
@@ -86,6 +96,15 @@ def face(x,y,turn=.5,tilt=0,blink=False,pant=0,ear=0):
         fur(white,0,5,8,1,20,6,20,14,18,12,15,12,16,16,11,15,9,11,0,13)
     fill('#16141b',x-6,y+6,x-6,y+2,x+6,y+2,x+6,y+6,x+6,y+12,x-6,y+12,x-6,y+6)
     oval(x-1.8,y+4.8,2.2,.92,'#76757c')
+    if away:
+        # Foreshorten the features about the left cheek as the head turns.
+        pivot=(x+8*(1-turn)-22)*S
+        scale=1+.85*away
+        view=layer.transform(layer.size,Image.Transform.AFFINE,
+            (scale,0,pivot*(1-scale)+38*S*away**2,0,1,5*S*away),Image.Resampling.BICUBIC)
+        view.paste((0,0,0,0),(0,0,round(pivot-5*S),view.height))
+        back.alpha_composite(view)
+        layer=back
     r.cat.alpha_composite(spin(layer,tilt,x+8*(1-turn),y))
     r.d=ImageDraw.Draw(r.cat)
 
@@ -177,6 +196,59 @@ def special(row,i):
         ball(25-4.5*sin(pi*flight)-7*flight,99-31*k-51*flight)
     return finish()
 
+def chase(i):
+    # Project a curved spine onto the floor. Positive depth is towards the
+    # viewer. Each paw runs on its own radius, and the head leads the hips.
+    start()
+    a=tau*i/48+1.45
+    beat=4*a
+    def project(angle,radius,z):
+        return 64+radius*cos(angle),83+.64*radius*sin(angle)-z
+    def point(offset,height,radius=25):
+        return project(a-offset,radius,height+1.8*cos(beat-offset))
+    def foot(rear,side):
+        offset=2.38 if rear else .72
+        step=beat+rear*1.55+side*pi/2
+        x,y=point(offset,13)
+        px,_=project(a-offset+.33*sin(step),25+side*7,0)
+        py=99+.32*(25+side*7)*sin(a-offset+.33*sin(step))-8*max(0,cos(step))
+        leg(x,y,px,py,side<0,-3*cos(a-offset) if rear else 0)
+    def body():
+        for j in range(18,-1,-1):
+            x,y=point(.42+j*.12,19,22)
+            oval(x,y,15,15,pepper)
+        x,y=point(.64,20)
+        if sin(a-.64)>-.3 and cos(a+.40)>-.5:harness(x-2,y)
+    def plume():
+        x,y=point(2.56,22)
+        tx,ty=point(3.42+.21*sin(beat),33,29)
+        stroke(coal,(6,7),x,y,x,y-9,tx,ty+4,tx,ty)
+        oval(tx,ty,7,7,pepper)
+        oval(tx-2,ty-3,4.4,3.5,'#7d8089')
+    def look():
+        x,y=point(0,31,25)
+        # Turn the face in towards the tail, keeping the chin below the eyes.
+        yaw=a+.40
+        right=sin(yaw)<0
+        if right:x=128-x
+        layer=r.cat
+        start()
+        face(x,y,1-1.05*abs(sin(yaw)),9+4*sin(beat),False,.78,2*sin(beat),
+             max(0,min(1,-cos(yaw)*1.26)))
+        layer.alpha_composite(ImageOps.mirror(r.cat) if right else r.cat)
+        r.cat=layer
+        r.d=ImageDraw.Draw(layer)
+    for rear in (False,True):
+        foot(rear,-1)
+        if sin(a-(2.38 if rear else .72))<0:foot(rear,1)
+    if sin(a-2.6)<0:plume()
+    body()
+    for rear in (False,True):
+        if sin(a-(2.38 if rear else .72))>=0:foot(rear,1)
+    if sin(a-2.6)>=0:plume()
+    look()
+    return finish()
+
 def pose(row,i,mirror=False,length=0):
     start()
     t=tau*i/12
@@ -194,13 +266,15 @@ def pose(row,i,mirror=False,length=0):
                 a=j*tau/8
                 v=115+20*((j-i)%8)
                 oval(46+7*cos(a),y-15+7*sin(a),2.2,2.2,(v,v,v))
-    elif row==15 or (row==11 and i>=4):
+    elif row==15:
+        return chase(i*4)
+    elif row==11 and i>=4:
         oval(69,76,26,22,pepper)
         tail(86,76,-.6)
         leg(78,75,74,91)
         face(48,73,.65,18,True)
         center=64,73
-        angle=360*i/12 if row==15 else (46,104,152,180,181,155,90,26)[i-4]
+        angle=(46,104,152,180,181,155,90,26)[i-4]
         r.cat=spin(r.cat,angle,*center)
         if row==11:
             for j in range(3):

@@ -7,6 +7,7 @@ import csv
 rows=[tuple(int(s) for s in row) for row in csv.reader((work/'trail-path.csv').read_text(encoding='utf-8-sig').splitlines())]
 assert len(rows)==160
 cats=[Image.open(work/(k+'.png')) for k in ('ink-smooth','ginger-smooth','ragdoll-rest','silver','schnauzer')]
+balls=[Image.open(work/f'fetch0-{i}.png').convert('RGBA') for i in range(24)]
 wands=[Image.open(work/f'live0-{i}.png').convert('RGBA') for i in range(24)]
 steps=Image.open(work/'facing.png')
 frames=[]
@@ -25,7 +26,7 @@ for i in range(160):
         img=frame(steps,(10+g*12+row-50)*12+phase%12) if gait and row>=50 else frame(cats[g],index)
         f=img.resize((68,68),Image.Resampling.LANCZOS)
         if flip:f=ImageOps.mirror(f)
-        wand=wands[i//2%24]
+        wand=(balls if g==4 else wands)[i//2%24]
         tile.paste(f,(cx,cy),f)
         tile.paste(wand,(x-5,y-5),wand)
         page.paste(tile,(0,104*g))
@@ -53,7 +54,7 @@ for t in range(0,3200,20):
         sprite=sprite.resize((84,84),Image.Resampling.LANCZOS)
         if flip:sprite=ImageOps.mirror(sprite)
         tile.paste(sprite,(cx,cy),sprite)
-        wand=wands[t//50%24]
+        wand=(balls if g==4 else wands)[t//50%24]
         tile.paste(wand,(x-5,57),wand)
         page.paste(tile,(0,124*g))
     frames.append(page)

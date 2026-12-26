@@ -1,10 +1,9 @@
-"""Render all 17 Windows roles for the Mimo Live wand, then verify four native sizes and a fixed hotspot for every step."""
+"""Render all 17 Windows roles for the Mimo Live wand or Fetch ball, then verify four native sizes and a fixed hotspot for every step."""
 from teaser import make,ink,gold,warm
 from pointers import *
 from math import pi,sin,cos
 import shutil
-folder=work/'Live'
-folder.mkdir(exist_ok=True)
+import fetch
 rates={0:3,2:3,3:3,14:4}
 def file(i):return roles[i]+('.ani' if i in rates else '.cur')
 def render(i,k):
@@ -61,30 +60,41 @@ def render(i,k):
         disc(x,y,62,gold);circle(x,y-16,18,ink)
         d.pieslice((x-32,y+8,x+32,y+57),180,360,fill=ink)
     return b,(20,20)
-def build():
+def build(dog=False):
+    name='Fetch' if dog else 'Live'
+    folder=work/name
+    folder.mkdir(exist_ok=True)
+    if dog:
+        head=fetch.portrait()
     checks=[];pictures={};md=[];anchors=[]
     for ix in range(17):
         frames=[];raw=[];hot=set()
         for j in range(24 if ix in rates else 1):
-            pic,(x,y)=render(ix,j);hot.add((x,y));raw.append(pic)
+            if not dog:pic,(x,y)=render(ix,j)
+            elif ix in (4,6,8,9,10,11,12,13):
+                pic,x,y=pointer(ix,4,j,ix==6,head)
+            else:pic,(x,y)=fetch.render(ix,j,head)
+            hot.add((x,y));raw.append(pic)
             frames.append(cur(pic,x,y,solid=True))
         assert len(hot)==1
         if len(frames)>1:assert len(set(frames))>=10,(ix,len(set(frames)))
         p=folder/file(ix)
         p.write_bytes(ani(frames,rates[ix]) if ix in rates else frames[0])
+        if dog and ix in (0,14):
+            (work/('Ball.cur' if ix==0 else 'DogLink.cur')).write_bytes(frames[0])
         pictures[ix]=[resize(v,74) for v in raw]
 
         for j,v in enumerate(raw):
-            resize(v,32).save(work/('live%d-%d.png'%(ix,j)))
+            resize(v,32).save(work/(name.lower()+'%d-%d.png'%(ix,j)))
         checks.append((p,x,y));anchors.append((x,y))
         md.append(f'{labels[ix]}  {file(ix)}  {len(frames)} 帧  热点 {round(x/4)}, {round(y/4)}')
     for a,j in [('Wand.ani',0),('Text.cur',5),('Link.ani',14)]:
-        assert (out/'指针'/a).read_bytes()==(folder/file(j)).read_bytes()
+        if not dog:assert (out/'指针'/a).read_bytes()==(folder/file(j)).read_bytes()
     check(checks)
-    (base/'_control'/'cursors.txt').replace(base/'_control'/'Live-hotspots.txt')
-    (work/'Live-index.txt').write_text('\n'.join(md),encoding='utf-8')
-    (work/'Live-xy.bin').write_bytes(bytes(v for p in anchors for v in p))
-    with zipfile.ZipFile(work/'Live.zip','w',zipfile.ZIP_DEFLATED) as z:
+    (base/'_control'/'cursors.txt').replace(base/'_control'/(name+'-hotspots.txt'))
+    (work/(name+'-index.txt')).write_text('\n'.join(md),encoding='utf-8')
+    (work/(name+'-xy.bin')).write_bytes(bytes(v for p in anchors for v in p))
+    with zipfile.ZipFile(work/(name+'.zip'),'w',zipfile.ZIP_DEFLATED) as z:
         for p,_,_ in checks:z.write(p,p.name)
     # Show one full loop of the animated primary roles in real timing.
     gif=[]
@@ -100,6 +110,6 @@ def build():
                 d.text((x,y+104),label,font=font,anchor='mm',fill=ink)
             if row<2:d.line((28,y+134,764,y+134),fill='#e6e2dc')
         gif.append(page)
-    gif[0].save(work/'gallery.png')
-    gif[0].save(out/'预览'/'Mimo-Live.gif',save_all=True,append_images=gif[1:],duration=50,loop=0,disposal=1)
-if __name__=='__main__':build()
+    gif[0].save(work/(name+'-gallery.png' if dog else 'gallery.png'))
+    gif[0].save(out/'预览'/('Mimo-'+name+'.gif'),save_all=True,append_images=gif[1:],duration=50,loop=0,disposal=1)
+if __name__=='__main__':build('--dog' in sys.argv)

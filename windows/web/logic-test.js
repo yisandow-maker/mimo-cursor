@@ -73,8 +73,10 @@ el['#showTip'].checked=false;assert(!el['#kitty'].style.transform.includes('NaN'
 e.clientX+=80;stage.onpointermove(e);tick(14020,'奔跑');
 for(let j=0;j<3;j++){time=14030+j*500;stage.onpointerdown({...e,button:j});tick(14050+j*500,['左爪','双爪','右爪'][j])}
 stage.onpointerdown({...e,target:ball});e.clientX=190;stage.onpointermove(e);tick(16000,'伸懒腰');assert.equal(ball.style.left,'190px');stage.onpointerup(e)
-stage.wheel({...e,deltaY:120});tick(16050,'打滚');
+stage.wheel({...e,deltaY:120});tick(16050,'追尾巴');assert.equal(el['#kitty'].key,'67/3/4/true');
+stage.wheel({...e,deltaY:-120});tick(16052,'追尾巴');assert.equal(el['#kitty'].key,'70/11/4/false');
 colors[1].onclick();tick(16100,'呼噜转身');assert.equal(grid.children.at(-1).children[1].textContent,'换成布偶')
+stage.wheel({...e,deltaY:120});tick(16102,'打滚');assert(el['#kitty'].key.startsWith('15/0/1/'));
 nav[1].onclick();assert.equal(grid.children.length,17);tick(16500)
 assert.equal(grid.children[16].children[1].textContent,'扭屁股扑击')
 nav[2].onclick();assert.equal(el['#guide'].hidden,false)
@@ -198,5 +200,15 @@ for(let g=0;g<5;g++){
    previous=gap
  }
  assert(Math.abs(previous-81)<2)
+}
+nav[0].onclick();colors[4].onclick();
+for(const deltaY of [-120,120]){
+ stage.wheel({...e,deltaY});
+ for(let i=0;i<48;i++){
+   if(i===8)stage.wheel({...e,deltaY});
+   tick(time+(i?16:0),'追尾巴');
+   assert.equal(el['#kitty'].key,[67+Math.floor(i/12),i%12,4,deltaY>0].join('/'));
+ }
+ tick(time+16,'待机');
 }
 console.log('PASS: 5 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box, belly, bowl, hind paw grooming, ball & head tilt, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')

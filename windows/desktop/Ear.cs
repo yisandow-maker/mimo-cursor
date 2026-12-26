@@ -47,10 +47,10 @@ sealed class Ear:IDisposable {
         }
         return true;
     }
-    static readonly Dictionary<string,byte[]> assets=Extract();
-    static Dictionary<string,byte[]> Extract(){
+    static readonly Dictionary<string,byte[]> assets=Extract("Live.zip"),dogAssets=Extract("Fetch.zip");
+    static Dictionary<string,byte[]> Extract(string resource){
         var items=new Dictionary<string,byte[]>();
-        using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Live.zip"))
+        using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
         using(var z=new ZipArchive(s,ZipArchiveMode.Read)){
             foreach(string file in names){
                 using(var entry=z.GetEntry(file).Open())
@@ -72,8 +72,9 @@ sealed class Ear:IDisposable {
         if(data.color!=IntPtr.Zero)DeleteObject(data.color);
     }
     public static int WandSize { get { return Math.Max(32,Math.Min(96,GetSystemMetrics(13))); } }
-    static IntPtr Wand(int size,string file="Wand.cur"){
-        using(Stream s=assets.ContainsKey(file)?(Stream)new MemoryStream(assets[file],false):Assembly.GetExecutingAssembly().GetManifestResourceStream(file))
+    static IntPtr Wand(int size,string file="Wand.cur",bool dog=false){
+        var source=dog?dogAssets:assets;
+        using(Stream s=source.ContainsKey(file)?(Stream)new MemoryStream(source[file],false):Assembly.GetExecutingAssembly().GetManifestResourceStream(file))
         using(var reader=new BinaryReader(s)){
             if(file.EndsWith(".ani")){
                 byte[] raw=reader.ReadBytes((int)s.Length);
@@ -134,7 +135,7 @@ sealed class Ear:IDisposable {
     }
     public bool Apply(int which){
         if(style==which&&Applied)return true;
-        bool set=which==3||which==4;
+        bool set=which>=3;
         if(Applied&&(style>=3)!=set)Restore();
         int n=set?roles.Length:1;
         IntPtr[] handles=new IntPtr[n];
@@ -145,7 +146,9 @@ sealed class Ear:IDisposable {
                 string file=names[i];
                 if(which==4&&i==0)file="Wand.cur";
                 if(which==4&&i==14)file="Link.cur";
-                handles[i]=set?Wand(WandSize,file):Make(which);
+                if(which==6&&i==0)file="Ball.cur";
+                if(which==6&&i==14)file="DogLink.cur";
+                handles[i]=set?Wand(WandSize,file,which>=5):Make(which);
                 if(saved[i]==IntPtr.Zero){
                     IntPtr current=LoadCursor(IntPtr.Zero,roles[i]);
                     if(current!=IntPtr.Zero)saved[i]=CopyImage(current,2,0,0,0);
@@ -225,13 +228,14 @@ sealed class Ear:IDisposable {
         if(!YieldToTool(LoadCursor(IntPtr.Zero,32515),3)||!YieldToTool(LoadCursor(IntPtr.Zero,32516),3)
             ||YieldToTool(Beam,3)||YieldToTool(Hand,3)||!YieldToTool(Beam,0)||!YieldToTool(Hand,1))
             throw new InvalidOperationException("Tool cursor visibility");
+        foreach(bool dog in new[]{false,true}){
         byte[] offsets=new byte[34];
-        using(var xy=Assembly.GetExecutingAssembly().GetManifestResourceStream("Live-xy.bin")){
+        using(var xy=Assembly.GetExecutingAssembly().GetManifestResourceStream(dog?"Fetch-xy.bin":"Live-xy.bin")){
             if(xy.Read(offsets,0,34)!=34)throw new InvalidDataException();
         }
         foreach(string file in names)
         foreach(int sz in new[]{32,48,64,96}){
-            IntPtr native=Wand(sz,file);IconData data;
+            IntPtr native=Wand(sz,file,dog);IconData data;
             if(native==IntPtr.Zero||!GetIconInfo(native,out data))throw new Win32Exception();
             try{
                 int pos=2*Array.IndexOf(names,file);
@@ -261,6 +265,7 @@ sealed class Ear:IDisposable {
                 }
             }finally{Free(data);DestroyCursor(native);}
         }
+        }
         foreach(int size in new int[]{32,40,48,64,80,96}){
             IntPtr h=Wand(size);IconData info;
             if(h==IntPtr.Zero||!GetIconInfo(h,out info))throw new Win32Exception();
@@ -286,6 +291,8 @@ sealed class Ear:IDisposable {
             a.Restore();if(a.Applied||a.swaps!=40||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
             if(!a.Apply(4)||!a.Apply(3))throw new InvalidOperationException();
             a.Restore();if(a.Applied||a.swaps!=91||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
+            if(!a.Apply(5)||a.Partial||!a.Apply(6)||a.Partial||!a.Apply(3))throw new InvalidOperationException("Fetch");
+            a.Restore();if(a.Applied||a.swaps!=159||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
         }
         for(int skin=0;skin<5;skin++)for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
             var p=Anchor(i/12,i%12,false,n,skin);var q=Anchor(i/12,i%12,true,n,skin);

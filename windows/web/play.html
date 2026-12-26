@@ -30,6 +30,9 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 .switch button{padding:9px 11px}
 .switch button:nth-child(5) i{background:linear-gradient(150deg,#454651 57%,#fff9ed 58% 77%,#ef8377 78%)}
 @media(max-width:560px){.switch button{padding:7px;font-size:12px;gap:3px}.switch i{width:10px;height:10px}}
+body.dog #field{cursor:url("data:image/png;base64,@BALL@") 5 5,auto}
+body.dog #probe input{cursor:url("data:image/png;base64,@BONE@") 16 16,text}
+body.dog .catOnly,body:not(.dog) .dogOnly,body.dog #catalog .catOnly,body:not(.dog) #catalog .dogOnly{display:none}
 </style>
 <main><header>
 <div class="brand"><svg viewBox="0 0 46 46"><path d="M32 34 Q43 47 44 35" fill="none" stroke="#101017" stroke-width="5" stroke-linecap="round"/><path fill="#101017" d="M4 25 2 6Q2 1 6 4L19 15H26L36 8Q39 6 39 10L38 29Q37 39 21 39Q5 39 4 25"/><g fill="none" stroke="#f7cb73" stroke-width="2.5"><circle cx="14" cy="26" r="4.3"/><circle cx="27" cy="26" r="4.3"/></g></svg>Mimo</div>
@@ -37,27 +40,33 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 <div class="switch"><button><i></i>黑猫</button><button><i></i>橘猫</button><button><i></i>布偶</button><button><i></i>银渐层</button><button class="on"><i></i>雪纳瑞</button></div></header>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="page" viewBox="0 0 54 70"><path d="M2 2H35L52 19V68H2Z" fill="white" stroke="#cccac7"/><path d="M35 2V19H52" fill="#f1f0ee" stroke="#cccac7"/><path d="M10 27H44 M10 33H44 M10 39H44 M10 45H32" stroke="#c8c6c3" stroke-width="1.6"/><text x="27" y="61" fill="#888" font-size="10" text-anchor="middle">TXT</text></symbol></defs></svg>
 <div id="field">
-<div class="file" style="left:10%;top:16%"><svg viewBox="0 0 54 70"><use href="#page"/></svg>meow.txt</div>
+<div class="file" style="left:10%;top:16%"><svg viewBox="0 0 54 70"><use href="#page"/></svg><span class="catOnly">meow.txt</span><span class="dogOnly">woof.txt</span></div>
 <div class="file" style="right:9%;top:8%"><svg viewBox="0 0 54 70"><use href="#page"/></svg>nap.txt</div>
 <svg id="yarn" viewBox="0 0 80 94">
+<g class="dogOnly" transform="rotate(28 40 39)">
+<circle cx="40" cy="39" r="34" fill="#ff7943" stroke="white" stroke-width="3"/>
+<path d="M16 17 Q38 39 16 61 M64 17 Q42 39 64 61" fill="none" stroke="#fff4df" stroke-width="5"/>
+<circle cx="30" cy="23" r="4" fill="#ffe4a2"/></g>
+<g class="catOnly">
 <path d="M21 60Q5 69 33 70T42 80Q36 87 52 89" fill="none" stroke="white" stroke-width="9" stroke-linecap="round"/>
 <path d="M21 60Q5 69 33 70T42 80Q36 87 52 89" fill="none" stroke="#e7ad30" stroke-width="4" stroke-linecap="round"/>
 <circle cx="39" cy="36" r="33" fill="#f7c74b" stroke="white" stroke-width="3"/>
-<g fill="none" stroke="#c99122" stroke-width="2.5" stroke-linecap="round"><path d="M16 19 Q38 14 53 24 M12 25Q33 20 53 30 M10 31Q32 26 52 36 M10 37Q32 32 50 42 M11 43 Q31 38 46 48 M15 49 Q32 45 41 53 M47 9 Q65 27 41 54 M56 13Q70 32 46 57 M65 23Q71 41 53 57 M38 9 Q34 10 30 15 M45 12L40 17 M25 49Q26 56 34 64 M32 49 Q35 59 43 64 M39 53 Q44 61 52 61"/></g></svg>
+<g fill="none" stroke="#c99122" stroke-width="2.5" stroke-linecap="round"><path d="M16 19 Q38 14 53 24 M12 25Q33 20 53 30 M10 31Q32 26 52 36 M10 37Q32 32 50 42 M11 43 Q31 38 46 48 M15 49 Q32 45 41 53 M47 9 Q65 27 41 54 M56 13Q70 32 46 57 M65 23Q71 41 53 57 M38 9 Q34 10 30 15 M45 12L40 17 M25 49Q26 56 34 64 M32 49 Q35 59 43 64 M39 53 Q44 61 52 61"/></g></g></svg>
 <canvas id="kitty" width="128" height="128"></canvas><i id="tip"></i></div>
-<div class="bar"><b><i class="dot"></i><span id="status">待机</span></b><span>用逗猫棒左上角的金色圆珠点击，试着拖动毛线球。</span><label>跟随距离 <select id="gap"><option value="0.55">近一些</option><option selected value="1">适中</option><option value="1.55">远一些</option></select></label><label><input type="checkbox" id="showTip"> 只显示逗猫棒</label></div>
+<div class="bar"><b><i class="dot"></i><span id="status">待机</span></b><span class="dogOnly">用网球左上角的箭头点击。滚轮向上往左追，向下往右追。</span><span class="catOnly">用逗猫棒左上角的金色圆珠点击，试着拖动毛线球。</span><label>跟随距离 <select id="gap"><option value="0.55">近一些</option><option selected value="1">适中</option><option value="1.55">远一些</option></select></label><label><input type="checkbox" id="showTip"> 只显示指针</label></div>
 <div id="grid"></div>
 <section id="catalog" hidden>
 <div id="probe"><input value="停一停，等伙伴来扒拉" aria-label="文本选择测试"><button id="paw">链接选择</button><button id="loading">后台工作</button><button id="waiting">忙</button></div>
-<img src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
+<img class="dogOnly" src="data:image/gif;base64,@FETCHGALLERY@" alt="雪纳瑞网球指针的 17 种状态">
+<img class="catOnly" src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
 </section>
 <section id="guide" hidden>
-<h2>雪纳瑞的两个小把戏</h2><p>静止满 30 秒后，「鼻尖顶球」和「歪头听声」各有 40% 的机会出现，剩下 20% 继续睡。也可以在动作图鉴里点播。听声是动画，不使用麦克风。</p>
+<h2>雪纳瑞的小把戏</h2><p>上下滚动滚轮，看它向左、向右追尾巴。静止满 30 秒后，「鼻尖顶球」和「歪头听声」各有 40% 的机会出现，剩下 20% 继续睡。也可以在动作图鉴里点播。听声是动画，不使用麦克风。</p>
 <h2>银渐层的两个小把戏</h2><p>打开「动作图鉴」看看「猫碗举爪」和「舔鸡腿」。银渐层静止满 30 秒会随机挑一个动作，各有 40% 的机会，剩下 20% 继续睡。动一下鼠标就能唤醒它。</p>
-<h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。伙伴会压低身子，扭两下屁股，蹬腿扑向逗猫棒。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
-<h2>在这里试一试</h2><p>移动越快，伙伴跑得越快。点击点在逗猫棒左上方的金色圆珠中心，可以勾选「只显示逗猫棒」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖毛线球，或点两张纸看看。停下 13 秒，伙伴会睡着。音量按钮只演示叫声动画。</p>
-<h2>在桌面上跟随</h2><p>移动时伙伴会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到伙伴伸爪试探。默认显示逗猫棒和伙伴，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的伙伴图标换伙伴，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
-<h2>直接用伙伴当系统指针</h2><p>右键托盘图标，选择「添加六套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Wand、Mimo - Ink、Mimo - Ginger、Mimo - Ragdoll 2、Mimo - Silver 或 Mimo - Schnauzer，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，五只伙伴的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
+<h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。伙伴会压低身子，扭两下屁股，蹬腿扑向玩具。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
+<h2>在这里试一试</h2><p>移动越快，伙伴跑得越快。网球用左上角的箭头点击，逗猫棒用金色圆珠点击，可以勾选「只显示指针」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖球，或点两张纸看看。停下 13 秒，伙伴会睡着。音量按钮只演示叫声动画。</p>
+<h2>在桌面上跟随</h2><p>移动时伙伴会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到伙伴伸爪试探。雪纳瑞配网球，四只猫配逗猫棒，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的伙伴图标换伙伴，右键可调大小、暂停或退出。桌面版不会在桌面放置玩具和文档。</p>
+<h2>直接用伙伴当系统指针</h2><p>右键托盘图标，选择「添加七套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Fetch（网球）、Mimo - Wand、Mimo - Ink、Mimo - Ginger、Mimo - Ragdoll 2、Mimo - Silver 或 Mimo - Schnauzer，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，五只伙伴的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
 <script>
@@ -67,6 +76,7 @@ const names=['待机','走路','奔跑','坐下','加载','趴下','睡觉','醒
 let skin=4,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
 // Replay the same bounded, distance-indexed cursor history as Trail.cs.
 const signs=new Image;signs.src='data:image/png;base64,@FACING@';
+const chase=new Image;chase.src='data:image/png;base64,@TURN@';
 const leaps=new Image;leaps.src='data:image/png;base64,@POUNCE@';
 names.push('扭屁股扑击');ms.push(80);
 function follower(){
@@ -243,27 +253,31 @@ function follower(){
 let path=follower(),textPath=follower();
 function paint(el,r,f,g=skin,mirror=false){
  const letter=mirror&&(r===6||r===14);
- const im=r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
+ const im=r>=67?chase:r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
  if(letter){r=g*2+(r===14?1:0);mirror=false}
+ else if(r>=67)r-=67;
  else if(r>=62)r=g*5+r-62;
  else if(r>=50)r=10+g*12+r-50;
  let ctx=el.getContext('2d');ctx.clearRect(0,0,128,128);ctx.save();if(mirror){ctx.translate(128,0);ctx.scale(-1,1)}ctx.drawImage(im,128*f,128*r,128,128,0,0,128,128);ctx.restore();el.key=key;
 }
 function actionName(r){
- if(skin===4)return ({12:'开心摇尾',14:'汪一声',16:'鼻尖顶球',17:'歪头听声'})[r]||names[r];
+ if(skin===4)return ({12:'开心摇尾',14:'汪一声',15:'追尾巴',16:'鼻尖顶球',17:'歪头听声'})[r]||names[r];
  if(skin===3&&(r===16||r===17))return r===16?'猫碗举爪':'舔鸡腿';
  return names[r];
 }
 function choose(r,now){row=r;start=now;statusEl.textContent=actionName(r)}
 let picked=false,leaving=-1,skip=0;
-function play(r,duration){picked=false;leaving=-1;last=performance.now();choose(r,last);until=last+(duration||ms[r]*12)}
+const cycle=r=>r===15&&skin===4?768:ms[r]*12;
+function play(r,duration){picked=false;leaving=-1;last=performance.now();choose(r,last);until=last+(duration||cycle(r))}
 function color(g){skin=g;document.querySelectorAll('.switch button').forEach((b,i)=>b.classList.toggle('on',i===skin));build();play(12)}
 function build(){
+ $('body').classList.toggle('dog',skin===4);
+ field.style.cursor='';field.step=-1;
  field.hidden=tab!==0;$('.bar').hidden=tab!==0;grid.hidden=tab>=2;$('#guide').hidden=tab!==2;$('#catalog').hidden=tab!==3;
  grid.classList.toggle('all',tab===1);grid.replaceChildren();buttons=[];
  (tab===1?names.slice(0,skin>=2?18:16).map((_,i)=>i).concat(18):demo).forEach((r,i)=>{
  let b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span');cv.width=cv.height=128;
- label.textContent=tab===1?actionName(r):i===11?['换成橘猫','换成布偶','换成银渐层','换成雪纳瑞','换成黑猫'][skin]:captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
+ label.textContent=tab===1?actionName(r):i===11?['换成橘猫','换成布偶','换成银渐层','换成雪纳瑞','换成黑猫'][skin]:skin===4&&r===13?"拖动网球":skin===4&&r===15?"滚轮追尾巴":captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
  b.onclick=()=>{if(tab===1){item.t=performance.now();return}if(i===11)return color((skin+1)%sheets.length);reverse=false;play(r,r===6?3400:0)};
  b.onmouseenter=()=>{item.t=performance.now()};
  });
@@ -292,12 +306,26 @@ field.onpointerdown=e=>{e.preventDefault();pointer(e);field.setPointerCapture(e.
 field.onlostpointercapture=field.onpointercancel=()=>{drag=false};
 field.onpointerup=e=>{drag=false;if(e.pointerType==='touch')tip.style.display='none'};
 field.oncontextmenu=field.onauxclick=e=>e.preventDefault();
-field.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();reverse=e.deltaY<0;if(row!==15||performance.now()>=until)play(15);},{passive:false});
+field.addEventListener('wheel',e=>{
+ if(e.ctrlKey||!e.deltaY)return;
+ e.preventDefault();
+ const now=performance.now(),right=skin===4?e.deltaY>0:e.deltaY<0;
+ if(row!==15||now>=until)play(15);
+ else if(skin===4){
+   if(reverse!==right)start=now-(800-(now-start)%768)%768;
+   until=start+(Math.floor((now-start+100)/768)+1)*768;
+   last=now;
+ }
+ reverse=right;
+},{passive:false});
+const fetchFrames=/*FETCH_FRAMES*/[];
 const lives=/*LIVE_FRAMES*/[];
 function playCursor(el,sequence,hot,now,period){
  const i=Math.floor(now/period)%24;
- if(el.step===i)return;
- el.step=i;el.style.cursor='url("data:image/png;base64,'+lives[sequence][i]+'") '+hot+',auto';
+ const bank=skin===4?fetchFrames:lives;
+ if(el.step===i&&el.bank===bank)return;
+ el.bank=bank;
+ el.step=i;el.style.cursor='url("data:image/png;base64,'+bank[sequence][i]+'") '+hot+',auto';
 }
 const fieldText=$('#probe input'),pat=$('#pat'),patSheets=['@PAW0@','@PAW1@','@PAW2@','@PAW3@','@PAW4@'].map(s=>{let im=new Image;im.src='data:image/png;base64,'+s;return im});
 let inText=false,heldAt=null,patTime=0,patX=0,patY=0,clickPat=false,tracked=false;
@@ -353,7 +381,10 @@ function tick(now){
  let w=cat.offsetWidth,W=field.clientWidth,H=field.clientHeight,X=x*W,Y=y*H;
  const at=path.track(now,X,Y,w,W,H,true,inside&&!drag&&!auto&&row<=2&&now>=until&&!$('#showTip').checked);
  flip=!auto&&at.mirrored;
- if(row>=16){
+ if(row===15&&skin===4){
+   const k=Math.floor(Math.max(0,now-start)/16)%48;
+   paint(cat,67+Math.floor(k/12),k%12,skin,reverse);
+ }else if(row>=16){
    const age=now-start,exit=leaving>=0;
    const r=row+8+(exit?4:age<624?2:0);
    const k=exit?skip+Math.floor((now-leaving)/26):age<624?Math.floor(age/52):Math.floor((age-624)/160)%12;
@@ -378,9 +409,12 @@ function tick(now){
  field.classList.toggle('quiet',!!$('#showTip').checked);
  cat.style.transform='translate('+Math.round(Math.min(W-w+18,Math.max(-18,cx)))+'px,'+Math.round(Math.max(-10,Math.min(H-w+14,cy)))+'px)';
  }
- buttons.forEach(({r,b,cv,t},i)=>{let live=tab===1||t>=0&&now-t<ms[r]*12,other=!tab&&i===11;
+ buttons.forEach(({r,b,cv,t},i)=>{let live=tab===1||t>=0&&now-t<cycle(r),other=!tab&&i===11;
  let f=live?Math.floor(Math.max(0,now-Math.max(t,0))/ms[r])%12:[3,2,2,2,3,2,5,5,2,8,2,0][i];
- if(r===18){
+ if(r===15&&skin===4){
+    const k=live?Math.floor(Math.max(0,now-Math.max(t,0))/16)%48:38;
+    paint(cv,67+Math.floor(k/12),k%12,skin);
+ }else if(r===18){
     const k=Math.min(59,Math.floor((Math.max(0,t<0?now:now-t)%1650)/16));
     paint(cv,62+Math.floor(k/12),k%12,skin);
  }else if(r>=16){
