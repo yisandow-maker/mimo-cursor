@@ -34,21 +34,30 @@ for(const ms of [8,16,32])for(const wand of [false,true]){
  }
  for(const speed of [10,20,40,80,120]){
    const trail=context.follower()
-   let previous=4000,phase=0,progress=0
+   let previous=4000,phase=0,progress=0,rests=0,peak=0,minGap=4000,maxGap=0
    for(let t=0;t<=5440;t+=ms){
      const x=3000-Math.floor(Math.min(4800,t)*speed/1000)
      const at=trail.track(t,x,250,68,4000,600,wand)
      assert(at.left<=previous+.001)
      if(t>=1600&&t<=4800){
-       assert.equal(at.gait,1)
-       assert.equal(at.row-Math.floor(at.phase/12),speed===10?50:speed===20?54:speed===40?58:16)
-       progress+=(at.phase-phase+48)%48
-       if(speed===40)assert(Math.abs(at.left+34-x-68)<2)
+       if(wand){
+         if(!at.gait&&at.left===previous)rests+=ms
+         peak=Math.max(peak,(previous-at.left)*1000/ms)
+         minGap=Math.min(minGap,at.left+34-x);maxGap=Math.max(maxGap,at.left+34-x)
+       }else{
+         assert.equal(at.gait,1)
+         assert.equal(at.row-Math.floor(at.phase/12),speed===10?50:speed===20?54:speed===40?58:16)
+         progress+=(at.phase-phase+48)%48
+         if(speed===40)assert(Math.abs(at.left+34-x-68)<2)
+       }
      }
      if(t>=5400)assert.equal(at.gait,0)
      previous=at.left;phase=at.phase
    }
-   assert(progress>=188&&progress<=222)
+   if(wand){
+     assert(rests>=400&&peak>speed*1.5)
+     assert(minGap>=41&&minGap<44&&maxGap>minGap+9&&maxGap<80)
+   }else assert(progress>=188&&progress<=222)
  }
 }
 const stage=el['#field'],grid=el['#grid'],ball=el['#yarn'];

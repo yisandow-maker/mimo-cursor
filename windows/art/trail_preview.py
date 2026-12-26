@@ -32,5 +32,5 @@ for i in range(160):
             strip.paste(tile,(0,104*(39,51,59).index(i)))
     frames.append(page)
 strip.save(work/'chase-review.png')
-frames[0].save(out/'预览'/'Mimo-Chase-v11.gif',save_all=True,append_images=frames[1:],duration=[20,30]*80,loop=0,disposal=1)
+frames[0].save(out/'预览'/'Mimo-Chase-v12.gif',save_all=True,append_images=frames[1:],duration=[20,30]*80,loop=0,disposal=1)
 print('160 samples x 3 skins, verified stop distances.')

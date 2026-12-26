@@ -11,7 +11,7 @@ html=html.replace('@PAW0@',embed(work/'paw-black.png')).replace('@PAW1@',embed(w
 (work/'play.js').write_text(html.split('<script>')[1].split('</script>')[0],encoding='utf-8')
 for t,path in [('INK','ink-smooth.png'),('GINGER','ginger-smooth.png'),('RAG','ragdoll-rest.png')]:
     html=html.replace('@'+t+'@',base64.b64encode((work/path).read_bytes()).decode())
-(out/'Mimo-Ragdoll-v11.html').write_text(html,encoding='utf-8')
+(out/'Mimo-Ragdoll-v12.html').write_text(html,encoding='utf-8')
 assert '<script src=' not in html and '@INK@' not in html
 canvas=Image.new('RGB',(840,350),'#efeee9')
 d=ImageDraw.Draw(canvas)

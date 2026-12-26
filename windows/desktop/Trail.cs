@@ -33,7 +33,47 @@ sealed class Trail {
     long last=-1,travel=-1000;
     double priorX,priorY,rate,lead,tau,grace;
     long pending=-1;
-    bool waiting;
+    bool waiting,slow,catching;
+    long takeoff;
+    double origin,flight,entry;
+    int stepStart;
+    // Use the same recorded path, but take a short independent step into
+    // reach. Start and finish at different distances to leave a real pause.
+    void CatchUp(long now,long age,Point p,int n,int edge,double end,double dt){
+        double reach=.42*n+.32*edge+3;
+        double room=(Spacing==0?.20:Spacing==2?.38:.27)*n;
+        double trigger=Math.Max(12,room)+Math.Max(0,rate-.05)*100;
+        progress=Math.Max(progress,Get(0).S);
+        var at=Center(OnPath(progress),screen,n);
+        double separation=Len(at.X-p.X,at.Y-p.Y);
+        double goal=end-reach;
+        if(!catching){
+            double start=age>grace?6:trigger;
+            if(waiting||separation<reach+start||goal-progress<start)return;
+        }
+        // Respect corners and retraced segments. Never step backwards just
+        // to restore a nominal gap if the wand has come back toward the cat.
+        goal=Park(goal,p,n,reach-5);
+        if(goal<=progress||separation<reach-5){catching=false;return;}
+        if(!catching){
+            origin=progress;takeoff=Gait==0?now:now-(long)dt;
+            flight=Math.Min(440,290+(goal-origin)*1.5);
+            entry=Math.Min(2*(goal-origin),Pace*flight/16);
+            // Select the reach once per step. Keep the same pose series
+            // through acceleration and braking, then lead with the other paw.
+            double length=(goal-origin+rate*flight)*68/n;
+            walkBand=length<11?0:length<20?1:length<46?2:3;
+            stepStart=stepStart==0?24:0;
+            catching=true;
+        }
+        double u=Math.Min(1,(now-takeoff)/flight);
+        double ease=u*u*(3-2*u);
+        // Carry some velocity through a fast-to-slow transition. A folded
+        // path can expose a distant target suddenly, so bound a single step.
+        double aim=origin+(goal-origin)*ease+entry*u*(1-u)*(1-u);
+        progress=Math.Min(progress+dt*.55,Math.Max(progress,Math.Min(goal,aim)));
+        if(u>=1)catching=false;
+    }
     double progress,lookX,stop,launch,coast;
     public int Spacing=1;
     public int Gait {get;private set;}
@@ -104,7 +144,7 @@ sealed class Trail {
             first=count=0;screen=bounds;size=n;progress=0;
             travel=-1000;last=now;launch=0;parked=waiting=false;stride=pace=0;Gait=Phase=0;stepTime=-1000;
             rate=lead=0;tau=48;grace=16;pending=-1;duration=text?235:340;walkBand=0;
-            lastPaw=-1000;
+            lastPaw=-1000;slow=catching=false;stepStart=0;
             int sign=p.X+gap+n*.5<bounds.Right?1:-1;
             Push(p.X+sign*gap,p.Y);Push(p.X,p.Y);
             lookX=Get(0).X;Flip=Left=sign<0;Above=false;
@@ -145,7 +185,14 @@ sealed class Trail {
         }
         double target=Math.Max(Get(0).S,end.S-gap);
         long age=now-travel;
-        if(age==0){
+        if(text||age==0){
+            slow=!text&&rate<(slow?.165:.135);
+            if(!slow)catching=false;
+        }
+        if(slow){
+            CatchUp(now,age,p,n,edge,end.S,dt);
+            launch=progress;parked=false;
+        }else if(age==0){
             double diff=waiting?0:Math.Max(0,target-lead-progress);
             progress+=diff*(1-Math.Exp(-dt/tau));
             launch=progress=Math.Max(Get(0).S,progress);
@@ -180,7 +227,13 @@ sealed class Trail {
         pace+=(Pace-pace)*(1-Math.Exp(-dt/55));
         bool arrived=parked&&age>grace&&Math.Abs(stop-progress)<.5;
         if(Pace>.035)stepTime=now;
-        if(arrived||now-stepTime>=100)Gait=0;
+        if(slow&&!catching){Gait=0;pace=0;stepTime=-1000;}
+        else if(slow){
+            stride=(stepStart+24*(now-takeoff)/flight)%48;
+            Phase=(int)stride;
+            Gait=now==takeoff||now-stepTime>=100?0:1;
+        }
+        else if(arrived||now-stepTime>=100)Gait=0;
         else if(Gait!=0||pace>=.09){
             bool chase=parked&&age>=grace+32&&rate>=.18&&stop-launch>32&&stop-progress>9;
             Gait=chase||pace>=(Gait==2?8:13)?2:1;
@@ -311,12 +364,12 @@ sealed class Trail {
             int x=2500-(t<=0?t*3:t/25);
             var at=mixed.Track(t+640,new Point(x,400),field,68,32,true);
             Check(at.X<=lastX);
-            if(t>=240)Check(mixed.Gait==1&&lastX-at.X<=4);
-            if(t>=800)Check(Math.Abs(at.X+34-x-69)<=2);
+            if(t>=240)Check(mixed.Gait!=2&&lastX-at.X<=5);
+            if(t>=800)Check(at.X+34-x>=41&&at.X+34-x<=65);
             lastX=at.X;
         }
-        // Stay still for bounded hand jitter. Continuous low speeds should walk
-        // across repeated integer coordinates, never sprint or enter idle.
+        // The wand must alternate between catching up and standing still
+        // even as the pointer keeps moving. Text retains its continuous walk.
         foreach(int ms in new[]{8,16,32})
         foreach(int spacing in new[]{0,1,2})
         foreach(bool text in new[]{false,true}){
@@ -329,24 +382,56 @@ sealed class Trail {
             }
             foreach(int speed in new[]{10,20,40,80,120}){
                 a.Reset();int phases=0,previous=0,prevX=4000;
+                int rests=0,fastest=0,closest=4000,farthest=0,catches=0;
+                bool walking=false;
                 Point p=Point.Empty;
                 for(int t=0;t<=4800;t+=ms){
                     p=new Point(3000-t*speed/1000,400);
                     var at=a.Track(t,p,b,68,32,!text,text);
                     Check(at.X<=prevX&&at.Y==366);
                     if(t>=1600){
-                        Check(a.Gait==1);
-                        phases+=(a.Phase-previous+48)%48;
-                        Check(a.Row-a.Phase/12==(speed==10?50:speed==20?54:speed==40?58:16));
-                        if(speed==40)Check(at.X+34-p.X<80);
+                        if(text){
+                            Check(a.Gait==1);
+                            phases+=(a.Phase-previous+48)%48;
+                            Check(a.Row-a.Phase/12==(speed==10?50:speed==20?54:speed==40?58:16));
+                        }else{
+                            int gap=at.X+34-p.X;
+                            closest=Math.Min(closest,gap);farthest=Math.Max(farthest,gap);
+                            if(a.Gait==0&&prevX==at.X)rests+=ms;
+                            if(!walking&&a.Gait!=0)catches++;
+                            walking=a.Gait!=0;
+                            fastest=Math.Max(fastest,(prevX-at.X)*1000/ms);
+                        }
                     }
                     previous=a.Phase;prevX=at.X;
                 }
-                // 3.2 seconds of walking. A full cycle must not stretch to 1.7 s.
-                Check(phases>=188&&phases<=222);
+                if(text)Check(phases>=188&&phases<=222);
+                else{
+                    Check(catches>=1&&rests>=400&&fastest>speed*1.5);
+                    Check(closest>=41&&closest<=44&&farthest>closest+9&&farthest<88);
+                }
                 for(int t=4800+ms;t<=5440;t+=ms)
                     prevX=a.Track(t,p,b,68,32,!text,text).X;
-                Check(prevX+34-p.X==52&&a.Gait==0);
+                int landed=prevX+34-p.X;
+                Check((text?landed==52:landed>=41&&landed<=48)&&a.Gait==0);
+            }
+        }
+        // Slow corners stay on the two segments, with no shortcut. After a
+        // reversal through the cat, restart from the intersection.
+        foreach(int ms in new[]{8,16,32}){
+            var turn=new Trail();var back=new Trail();
+            int front=0;
+            for(int t=0;t<=8320;t+=ms){
+                int d=t/20;
+                var p=new Point(2000-Math.Min(160,d),400+Math.Max(0,d-160));
+                var q=turn.Track(t,p,field,68,32,true);
+                Check(q.Y+34==400||q.X+34==1840);
+                if(t>=7000)Check(p.Y-q.Y-34>=40&&p.Y-q.Y-34<68);
+                var r=new Point(2000+Math.Abs(160-d),400);
+                int center=back.Track(t,r,field,68,32,true).X+34;
+                if(t>0)Check(Math.Abs(center-front)<=Math.Ceiling(.55*ms));
+                if(t>=7000)Check(r.X-center>=40&&r.X-center<68);
+                front=center;
             }
         }
         using(var w=new StreamWriter("trail-path.csv")){

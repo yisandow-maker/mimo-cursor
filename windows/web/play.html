@@ -49,7 +49,7 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 </section>
 <section id="guide" hidden>
 <h2>在这里试一试</h2><p>移动越快，猫跑得越快。点击点在逗猫棒左上方的金色圆珠中心，可以勾选「只显示逗猫棒」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖毛线球，或点两张纸看看。停下 13 秒，小猫会睡着。音量按钮只演示喵叫动画。</p>
-<h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v11.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
+<h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v12.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
 <h2>直接用猫咪当系统指针</h2><p>右键托盘图标，选择「添加四套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Wand、Mimo - Ink、Mimo - Ginger 或 Mimo - Ragdoll 2，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，三只猫的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
@@ -66,6 +66,7 @@ function follower(){
  let mirrored=false,west=false,north=false,screen='';
  let coast=0,launch=0,px=0,py=0,gait=0,stride=0,pace=0,stepTime=-1000;
  let rate=0,lead=0,tau=48,grace=16,pending=-1,waiting=false,pawMix=0,walkBand=0;
+ let slow=false,catching=false,origin=0,takeoff=0,flight=0,entry=0,priorSpeed=0,stepStart=0;
  function push(x,y){
    let b=samples[samples.length-1];
    samples.push({x,y,s:b?b.s+Math.hypot(x-b.x,y-b.y):0});
@@ -77,6 +78,7 @@ function follower(){
    if(fresh){
      gait=stride=pace=0;stepTime=-1000;samples.length=0;launch=progress=0;prev=t;screen=shape;lastMotion=-1000;parked=false;
      rate=lead=pawMix=walkBand=0;tau=48;grace=16;pending=-1;waiting=false;
+     slow=catching=false;priorSpeed=stepStart=0;
      const sign=x+gap+w/2<W?1:-1;
      push(x+sign*gap,y);push(x,y);
      lookX=samples[0].x;mirrored=west=sign<0;north=false;
@@ -111,19 +113,53 @@ function follower(){
      return clamp?[Math.max(w/2,Math.min(W-w/2,cx)),Math.max(w/2,Math.min(H-w/2,cy))]:[cx,cy];
    }
    const target=Math.max(samples[0].s,end.s-gap),age=t-lastMotion;
-   if(age===0){
+   function park(s,margin){
+     function dist(k){const [cx,cy]=point(k);return Math.hypot(cx-x,cy-y)}
+     if(dist(s)<margin)for(let k=s-3;k>=Math.max(samples[0].s,s-3*w);k-=3){
+       if(dist(k)>=margin+3)return k;
+     }
+     return s;
+   }
+   function catchUp(){
+     const reach=.42*w+.32*32+3,spacing=Number($('#gap').value)||1;
+     const room=(spacing<1?.20:spacing>1?.38:.27)*w;
+     const trigger=Math.max(12,room)+Math.max(0,rate-.05)*100;
+     progress=Math.max(progress,samples[0].s);
+     const [ax,ay]=point(progress),separation=Math.hypot(Math.round(ax)-x,Math.round(ay)-y);
+     let goal=end.s-reach;
+     if(!catching){
+       const start=age>grace?6:trigger;
+       if(waiting||separation<reach+start||goal-progress<start)return;
+     }
+     goal=park(goal,reach-5);
+     if(goal<=progress||separation<reach-5){catching=false;return}
+     if(!catching){
+       origin=progress;takeoff=gait?t-dt:t;flight=Math.min(440,290+(goal-origin)*1.5);
+       const length=(goal-origin+rate*flight)*68/w;
+       walkBand=length<11?0:length<20?1:length<46?2:3;
+       stepStart=stepStart===0?24:0;
+       entry=Math.min(2*(goal-origin),priorSpeed*flight/16);
+       catching=true;
+     }
+     const u=Math.min(1,(t-takeoff)/flight),ease=u*u*(3-2*u);
+     const aim=origin+(goal-origin)*ease+entry*u*(1-u)*(1-u);
+     progress=Math.min(progress+dt*.55,Math.max(progress,Math.min(goal,aim)));
+     if(u>=1)catching=false;
+   }
+   if(!wand||age===0){
+     slow=wand&&rate<(slow?.165:.135);
+     if(!slow)catching=false;
+   }
+   if(slow){
+     catchUp();launch=progress;parked=false;
+   }else if(age===0){
      const diff=waiting?0:Math.max(0,target-lead-progress);
      progress+=diff*(1-Math.exp(-dt/tau));
      launch=progress=Math.max(progress,samples[0].s);
    }else{
      if(!parked){
-       parked=true;stop=target;
-       const margin=w*.42+32*(wand?.18:.13);
-       function dist(s){const [cx,cy]=point(s);return Math.hypot(cx-x,cy-y)}
-       if(dist(target)<margin)for(let s=target-3;s>=Math.max(samples[0].s,target-3*w);s-=3){
-         if(dist(s)>=margin+3){stop=s;break}
-       }
-       if(waiting)stop=launch;
+       parked=true;
+       stop=waiting?launch:park(target,w*.42+32*(wand?.18:.13));
        coast=Math.max(0,Math.min(stop,target-lead)-launch);
      }
      const k=Math.max(0,Math.min(1,(age-grace)/duration)),release=k*k*(6+k*(3*k-8));
@@ -131,11 +167,16 @@ function follower(){
    }
    const [cx,cy]=point(progress);
    const speed=fresh?0:Math.hypot(cx-px,cy-py)*16/Math.max(dt,1);
-   px=cx;py=cy;
+   px=cx;py=cy;priorSpeed=speed;
    pace+=(speed-pace)*(1-Math.exp(-dt/55));
    const resting=!gait||parked&&age>grace&&Math.abs(stop-progress)<1;
    if(speed>.035)stepTime=t;
-   if(parked&&age>grace&&Math.abs(stop-progress)<.5||t-stepTime>=100)gait=0;
+   if(slow&&!catching){gait=0;pace=0;stepTime=-1000}
+   else if(slow){
+     stride=(stepStart+24*(t-takeoff)/flight)%48;
+     gait=t===takeoff||t-stepTime>=100?0:1;
+   }
+   else if(parked&&age>grace&&Math.abs(stop-progress)<.5||t-stepTime>=100)gait=0;
    else if(gait||pace>=.09){
      const chase=parked&&age>=grace+32&&rate>=.18&&stop-launch>32&&stop-progress>9;
      gait=chase||pace>=(gait===2?8:13)?2:1;

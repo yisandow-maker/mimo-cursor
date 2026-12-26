@@ -65,7 +65,7 @@ def preview():
         im.paste(tip,(194,14),tip)
         frames.append(im)
     frames[22].save(work/'rag-preview.png')
-    frames[0].save(out/'预览'/'Mimo-Ragdoll-v11.gif',save_all=True,append_images=frames[1:],duration=50,loop=0,disposal=1)
+    frames[0].save(out/'预览'/'Mimo-Ragdoll-v12.gif',save_all=True,append_images=frames[1:],duration=50,loop=0,disposal=1)
 if __name__=='__main__':
     test()
     if 'preview' in sys.argv:preview()

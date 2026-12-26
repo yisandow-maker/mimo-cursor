@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 root=Path(__file__).resolve().parents[1]
-test=subprocess.run([str(root/'result'/'Mimo-Ragdoll-v11.exe'),'--check'],cwd=root/"work"/"windows",capture_output=True,timeout=18)
+test=subprocess.run([str(root/'result'/'Mimo-Ragdoll-v12.exe'),'--check'],cwd=root/"work"/"windows",capture_output=True,timeout=18)
 if test.returncode:
     print(test.returncode,test.stderr.decode('utf-8','replace'))
     raise SystemExit(1)
