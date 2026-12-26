@@ -2,9 +2,9 @@
 from pathlib import Path
 import subprocess
 root=Path(__file__).resolve().parents[1]
-test=subprocess.run([str(root/'result'/'Mimo-Ragdoll-v12.exe'),'--check'],cwd=root/"work"/"windows",capture_output=True,timeout=18)
+test=subprocess.run([str(root/'result'/'Mimo-Ragdoll-v13.exe'),'--check'],cwd=root/"work"/"windows",capture_output=True,timeout=18)
 if test.returncode:
     print(test.returncode,test.stderr.decode('utf-8','replace'))
     raise SystemExit(1)
 print((root/'work'/'windows'/'cadence.txt').read_text(encoding='utf-8-sig'))
-print("Native 24-step animation checks + 17 cursor roles + simulated restore + motion tests + embedded 68 cursor resources + text interaction and 144 edge cases + 30s rest transitions + 90 slow walks and cadence checks + jitter + flick-to-walk + 18 flick stops + 3 chase distances + settle + restart and reversals + 2160 hidden render cases including 432 new stride frames + movement and edge sweep: PASS.")
+print("PASS: 17 cursor roles, restore, motion, 68 resources, text input, edge cases, rest, 90 slow walks, flicks, turns, 18 pounces, cooldown, interruption and 2340 hidden render cases including all 180 pounce frames.")

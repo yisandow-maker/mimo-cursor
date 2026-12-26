@@ -187,7 +187,8 @@ class Mimo:Form{
     protected override bool ShowWithoutActivation{get{return true;}}
     readonly Stopwatch clock=Stopwatch.StartNew();
     readonly Motion motion=new Motion();
-    readonly Bitmap[] sheets=new Bitmap[7];
+    readonly Bitmap[] sheets=new Bitmap[8];
+    long huntDemo=-1000;
     readonly TextPaw textPaw=new TextPaw();
     readonly Rest rest=new Rest();
     int previewRest;
@@ -229,6 +230,7 @@ class Mimo:Form{
         Location=new Point(-20000,-20000);ClientSize=new Size(84,84);
         sheets[0]=Sheet("ink.png");sheets[1]=Sheet("ginger.png");
         sheets[2]=Sheet("ragdoll.png");sheets[6]=Sheet("facing.png");
+        sheets[7]=Sheet("pounce.png");
         sheets[3]=Sheet("paw-black.png");sheets[4]=Sheet("paw-orange.png");sheets[5]=Sheet("paw-ragdoll.png");
         mem=CreateCompatibleDC(IntPtr.Zero);
         if(test)return;
@@ -287,6 +289,10 @@ class Mimo:Form{
         for(int i=0;i<16;i++){
             int ix=i;actions.DropDownItems.Add(Motion.names[ix],null,delegate{motion.Play(ix,now);});
         }
+        actions.DropDownItems.Add("扭屁股扑击",null,delegate{
+            rest.Reset(now);previewRest=0;motion.Play(0,now,1);
+            huntDemo=now;pulse.Start();
+        });
         actions.DropDownItems.Add(carton);
         actions.DropDownItems.Add(belly);
         menu.Items.Add(actions);
@@ -449,7 +455,11 @@ class Mimo:Form{
         Point q=ci.pos;
         if(q!=prev&&!pulse.Active)pulse.Start();
         if(hidden)trail.Reset();
-        Point followAt=trail.Track(now,q,Screen.FromPoint(q).Bounds,pixels,Ear.WandSize,mode==3&&!textMode&&!link&&!busy,textMode);
+        bool demo=now-huntDemo<960;
+        bool canHunt=!demo&&!motion.calm&&!rest.Active&&motion.row<=2&&!motion.PreviewGait(now)
+            &&Control.MouseButtons==MouseButtons.None&&previewRest==0;
+        Point followAt=trail.Track(now,q,Screen.FromPoint(q).Bounds,pixels,Ear.WandSize,
+            mode==3&&!textMode&&!link&&!busy,textMode,canHunt);
         if(!textMode)Audio();
         if(previewRest!=0){
             if(skin==2)rest.Preview(now,previewRest);
@@ -503,7 +513,16 @@ class Mimo:Form{
             at=new Point(q.X-tip.X,q.Y-tip.Y);
             if(q.Y>bounds.Bottom-n*2/5)at.Y=bounds.Bottom-n;
         }
-        if((mode==3||mode==2)&&r<=2&&!motion.calm&&!motion.PreviewGait(now)){
+        int hunt=demo?(int)((now-huntDemo)/16):trail.HuntFrame;
+        if(hunt>=0&&hunt<60&&mode>=2&&r<=2&&!busy&&Control.MouseButtons==MouseButtons.None){
+            if(demo){
+                // For a stationary preview, back up during the crouch then
+                // spring toward the current pointer without moving it.
+                double k=Math.Min(1,Math.Min(hunt/12.0,Math.Max(0,(46-hunt)/15.0)));
+                at.X=Math.Max(bounds.Left,Math.Min(bounds.Right-n,at.X+(int)((flip?-1:1)*n*.88*k*k*(3-2*k))));
+            }
+            Render(at,62+hunt/12,hunt%12,flip,n);
+        }else if((mode==3||mode==2)&&r<=2&&!motion.calm&&!motion.PreviewGait(now)){
             if(trail.Gait>0)Render(at,trail.Row,trail.Phase%12,flip,n);
             else Render(at,0,r==0?motion.frame:0,flip,n);
         }else if((mode==3||mode==2)&&(r==1||r==2)){
@@ -518,7 +537,7 @@ class Mimo:Form{
         }
     }
     void Render(Point at,int row,int frame,bool flip,int n){
-        int id=((skin*2+(flip?1:0))*768+row*12+frame)*256+n;
+        int id=((skin*2+(flip?1:0))*816+row*12+frame)*256+n;
         if(id==oldId&&at==drawn)return;
         if(id==oldId&&SetWindowPos(Handle,IntPtr.Zero,at.X,at.Y,0,0,0x15)){
             drawn=at;return;
@@ -532,7 +551,9 @@ class Mimo:Form{
                         g.PixelOffsetMode=PixelOffsetMode.Half;
                         int atlas=skin+(row>=24&&row<44?3:0);
                         int sourceRow=row>=44?row-20:row%24;
-                        if(row>=50){
+                        if(row>=62){
+                            atlas=7;sourceRow=skin*5+row-62;
+                        }else if(row>=50){
                             atlas=6;sourceRow=6+skin*12+row-50;
                         }else if(flip&&(row==6||row==14)){
                             atlas=6;sourceRow=skin*2+(row==14?1:0);flip=false;
@@ -619,6 +640,9 @@ class Mimo:Form{
                     Trail.Test();
                     for(int g=0;g<3;g++){
                         app.skin=g;
+                        if(app.sheets[7].Height!=15*128)throw new Exception("Pounce atlas");
+                        for(int k=0;k<60;k++)
+                            app.Render(new Point(-20000,-20000),62+k/12,k%12,k%2==0,68);
                         if(app.sheets[6].Height!=42*128)throw new Exception("Walk atlas");
                         for(int k=0;k<144;k++)
                             app.Render(new Point(-20000,-20000),50+k/12,k%12,k%2==0,68);
@@ -632,7 +656,7 @@ class Mimo:Form{
         }
         bool fresh;
         using(var one=new Mutex(true,@"Local\Mimo.CatPointer.20261226",out fresh)){
-            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v12.exe。","Mimo");return 0;}
+            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v13.exe。","Mimo");return 0;}
             var app=new Mimo(false);
             try{
                 Application.ThreadException+=delegate(object sender,ThreadExceptionEventArgs e){

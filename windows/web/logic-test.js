@@ -75,7 +75,8 @@ for(let j=0;j<3;j++){time=14030+j*500;stage.onpointerdown({...e,button:j});tick(
 stage.onpointerdown({...e,target:ball});e.clientX=190;stage.onpointermove(e);tick(16000,'伸懒腰');assert.equal(ball.style.left,'190px');stage.onpointerup(e)
 stage.wheel({...e,deltaY:120});tick(16050,'打滚');
 colors[1].onclick();tick(16100,'呼噜转身');assert.equal(grid.children.at(-1).children[1].textContent,'换成布偶')
-nav[1].onclick();assert.equal(grid.children.length,16);tick(16500)
+nav[1].onclick();assert.equal(grid.children.length,17);tick(16500)
+assert.equal(grid.children[16].children[1].textContent,'扭屁股扑击')
 nav[2].onclick();assert.equal(el['#guide'].hidden,false)
 nav[3].onclick();tick(16700);assert.equal(el['#catalog'].hidden,false);
 let old=el['#loading'].style.cursor;tick(17100);assert.notEqual(el['#loading'].style.cursor,old);
@@ -87,12 +88,12 @@ box.onpointerup(e);tick(18260);assert.equal(pat.hidden,false);
 box.onpointerdown(e);box.onpointerup(e);tick(18650);assert.equal(pat.key,'1-85');
 box.onpointerleave();tick(18800);assert.equal(pat.hidden,true);
 nav[0].onclick();assert.equal(stage.hidden,false)
-colors[2].onclick();nav[1].onclick();tick(18900);assert.equal(grid.children.length,18)
+colors[2].onclick();nav[1].onclick();tick(18900);assert.equal(grid.children.length,19)
 assert.equal(grid.children[16].children[1].textContent,'钻纸箱')
 assert.equal(grid.children[17].children[1].textContent,'摊开晒肚皮')
 assert(grid.children[16].children[0].key.startsWith('24/'))
 nav[3].onclick();box.onpointerenter(e);tick(19980);assert.equal(pat.key,'2-44')
-colors[0].onclick();nav[1].onclick();tick(20300);assert.equal(grid.children.length,16)
+colors[0].onclick();nav[1].onclick();tick(20300);assert.equal(grid.children.length,17)
 nav[0].onclick();colors[2].onclick();tick(50299,'睡觉');tick(50300,'钻纸箱')
 assert(el['#kitty'].key.startsWith('26/0/'));tick(50924);assert(el['#kitty'].key.startsWith('24/0/'))
 tick(70000,'钻纸箱');stage.onpointermove(e);tick(70001,'爬出纸箱');assert(el['#kitty'].key.startsWith('28/0/'))
@@ -140,14 +141,26 @@ for(let g=0;g<3;g++){
  assert(Math.abs(gapNow()-81)<2);
  const frozen=el['#kitty'].style.transform;tick(time+32);assert.equal(el['#kitty'].style.transform,frozen)
  for(let i=0;i<12;i++)step(32,0);
- let previous=gapNow();
- for(let i=1;i<=12;i++){
-   tick(time+32);
-   let gap=gapNow();
-   if(i<=5)assert(previous-gap>=5);
-   assert(gap<=previous&&gap>=80);
-   previous=gap;
+ tick(time+32,'扭屁股扑击')
+ const launch=gapNow()
+ assert(el['#kitty'].key.startsWith('62/0/'))
+ for(let i=1;i<=32;i++){
+   tick(time+32)
+   if(i<16)assert.equal(gapNow(),launch)
+   if(i===20)assert(gapNow()<launch-10&&gapNow()>82)
+   if(i===24)assert(el['#kitty'].key.startsWith('66/'))
  }
- assert(Math.abs(previous-81)<2);
+ assert(Math.abs(gapNow()-81)<2)
+ // Repeat during cooldown: the usual flick response must still be smooth.
+ for(let i=0;i<12;i++)step(-32,0)
+ let previous=gapNow()
+ for(let i=1;i<=12;i++){
+   tick(time+32)
+   let gap=gapNow()
+   if(i<=5)assert(previous-gap>=5)
+   assert(gap<=previous&&gap>=80)
+   previous=gap
+ }
+ assert(Math.abs(previous-81)<2)
 }
 console.log('PASS: 3 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box & belly, three cats, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')

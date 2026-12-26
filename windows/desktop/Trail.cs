@@ -137,7 +137,45 @@ sealed class Trail {
         }
         return s;
     }
-    public Point Track(long now,Point p,Rectangle bounds,int n,int edge,bool wand,bool text=false){
+    public int HuntFrame=-1;
+    long huntStart=-1,ready,fastAt=-1000;
+    double burst,spring,landing;
+    int fastCount;
+    Point aimAt;
+    // A real sweep needs several fast samples. Arm once, wait for a brief
+    // pause, and use the very same polyline for the leap and the landing.
+    bool Hunt(long now,Point p,int n,double target,bool allowed,double delta,double dt){
+        HuntFrame=-1;
+        if(!allowed||now<ready||now-fastAt>145){burst=0;fastCount=0;}
+        if(allowed&&now>=ready&&delta>=1.1*Math.Max(1,dt)){
+            if(now-fastAt>55){burst=0;fastCount=0;}
+            burst+=delta;fastCount++;fastAt=now;
+        }
+        if(huntStart<0&&allowed&&now>=ready&&fastCount>=3&&burst>=150
+            &&now-travel>=24&&now-travel<85&&target-progress>=.55*n){
+            Point cat=Center(OnPath(progress),screen,n);
+            double d=Len(cat.X-p.X,cat.Y-p.Y);
+            if(d>n*1.12&&d>(target-progress)*.72&&target-progress<6*n){
+                spring=progress;landing=target;aimAt=p;
+                huntStart=now;ready=now+8000;catching=slow=false;
+            }
+        }
+        if(huntStart<0)return false;
+        long age=now-huntStart;
+        if(!allowed||Len(aimAt.X-p.X,aimAt.Y-p.Y)>Math.Max(20,n*.48)||age>=960){
+            huntStart=-1;launch=progress;parked=false;
+            // Resume from the visible pose, even if a click cancels midair.
+            travel=now;waiting=false;
+            return false;
+        }
+        HuntFrame=(int)(age/16);
+        double t=Math.Max(0,Math.Min(1,(age-496)/240.0));
+        double push=t*t*(3-2*t);
+        progress=spring+(landing-spring)*push;
+        launch=progress;parked=false;
+        return true;
+    }
+    public Point Track(long now,Point p,Rectangle bounds,int n,int edge,bool wand,bool text=false,bool hunt=false){
         double gap=n*.48+edge*.55+2;
         bool fresh=last<0||screen!=bounds||now-last>350||size!=n;
         if(fresh){
@@ -145,6 +183,7 @@ sealed class Trail {
             travel=-1000;last=now;launch=0;parked=waiting=false;stride=pace=0;Gait=Phase=0;stepTime=-1000;
             rate=lead=0;tau=48;grace=16;pending=-1;duration=text?235:340;walkBand=0;
             lastPaw=-1000;slow=catching=false;stepStart=0;
+            huntStart=-1;fastAt=-1000;fastCount=0;burst=0;
             int sign=p.X+gap+n*.5<bounds.Right?1:-1;
             Push(p.X+sign*gap,p.Y);Push(p.X,p.Y);
             lookX=Get(0).X;Flip=Left=sign<0;Above=false;
@@ -189,7 +228,11 @@ sealed class Trail {
             slow=!text&&rate<(slow?.165:.135);
             if(!slow)catching=false;
         }
-        if(slow){
+        bool hunting=Hunt(now,p,n,target,hunt&&wand&&!text,age==0?distance:0,dt);
+        age=now-travel;
+        if(hunting){
+            slow=catching=false;
+        }else if(slow){
             CatchUp(now,age,p,n,edge,end.S,dt);
             launch=progress;parked=false;
         }else if(age==0){
@@ -227,7 +270,7 @@ sealed class Trail {
         pace+=(Pace-pace)*(1-Math.Exp(-dt/55));
         bool arrived=parked&&age>grace&&Math.Abs(stop-progress)<.5;
         if(Pace>.035)stepTime=now;
-        if(slow&&!catching){Gait=0;pace=0;stepTime=-1000;}
+        if(hunting||slow&&!catching){Gait=0;pace=0;stepTime=-1000;}
         else if(slow){
             stride=(stepStart+24*(now-takeoff)/flight)%48;
             Phase=(int)stride;
@@ -242,7 +285,60 @@ sealed class Trail {
         return new Point(c.X-n/2,c.Y-n/2);
     }
     static void Check(bool ok){if(!ok)throw new InvalidOperationException("Trail placement");}
+    static void TestHunt(){
+        var b=new Rectangle(0,0,4000,800);
+        foreach(int ms in new[]{8,16,32})
+        foreach(int direction in new[]{-1,1})
+        foreach(int interval in new[]{0,1,2}){
+            var a=new Trail{Spacing=interval};
+            var p=new Point(2000,400);
+            int first=-1,prevX=0,baseX=0,landX=0;
+            for(int t=0;t<=1440;t+=ms){
+                if(t>0&&t<=320)p.Offset(2*direction*ms,0);
+                var at=a.Track(t,p,b,68,32,true,false,true);
+                if(t<=320)Check(a.HuntFrame<0);
+                if(a.HuntFrame>=0){
+                    if(first<0){first=t;baseX=at.X;}
+                    if(t-first<496)Check(at.X==baseX);
+                    else Check((at.X-prevX)*direction>=0);
+                    if(t-first>=736)landX=at.X;
+                    Check(a.HuntFrame<60);
+                }
+                prevX=at.X;
+            }
+            Check(first>=344&&first<=384&&Math.Abs(landX-baseX)>30);
+            Check((p.X-landX-34)*direction==52&&a.HuntFrame<0);
+            for(int t=1440+ms;t<=2080;t+=ms){
+                if(t<=1760)p.Offset(-2*direction*ms,0);
+                a.Track(t,p,b,68,32,true,false,true);
+                Check(a.HuntFrame<0);
+            }
+        }
+        // Interrupt the windup with a click, a fresh move or a text field.
+        for(int kind=0;kind<5;kind++){
+            var a=new Trail();var p=new Point(2200,400);
+            for(int t=0;t<=800;t+=16){
+                if(t<=320)p.Offset(kind==3?-5:-32,0);
+                if(t==560&&kind==1)p.Offset(-80,0);
+                bool text=kind==2&&t>=560;
+                a.Track(t,p,b,68,32,!text,text,kind!=4&&(t<560||kind!=0));
+                if(t==480)Check((a.HuntFrame>=0)==(kind<3));
+                if(t>=560)Check(a.HuntFrame<0);
+            }
+        }
+        using(var writer=new StreamWriter("pounce-path.csv")){
+            var a=new Trail();var p=new Point(426,62);
+            for(int t=0;t<3200;t+=16){
+                if(t>=256&&t<448)p.Offset(-28,0);
+                if(t>=1792&&t<2304)p.X=90+(t-1776)*406/512;
+                if(t>=2304&&t<2464)p.Offset(-7,0);
+                var at=a.Track(t,p,new Rectangle(0,0,536,124),84,32,true,false,true);
+                writer.WriteLine("{0},{1},{2},{3},{4},{5},{6},{7}",p.X,at.X,at.Y,a.Gait,a.Phase,a.Row,a.HuntFrame,a.Flip?1:0);
+            }
+        }
+    }
     public static void Test(){
+        TestHunt();
         var bounds=new Rectangle(-1920,-200,1920,1080);
         foreach(int n in new[]{52,68,84,104,128,160})
         foreach(int edge in new[]{32,48,64,96}){

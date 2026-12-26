@@ -5,13 +5,13 @@ from pathlib import Path
 html=(Path(__file__).resolve().parents[1]/'web'/'play.html').read_text(encoding='utf-8')
 import json
 def embed(p):return base64.b64encode(p.read_bytes()).decode()
-html=html.replace('@FACING@',embed(work/'facing.png')).replace('@WAND@',embed(work/'live0-0.png')).replace('@TEXT@',embed(work/'live5-0.png')).replace('@GALLERY@',embed(out/'预览'/'Mimo-Live.gif'))
+html=html.replace('@POUNCE@',embed(work/'pounce.png')).replace('@FACING@',embed(work/'facing.png')).replace('@WAND@',embed(work/'live0-0.png')).replace('@TEXT@',embed(work/'live5-0.png')).replace('@GALLERY@',embed(out/'预览'/'Mimo-Live.gif'))
 html=html.replace('/*LIVE_FRAMES*/[]',json.dumps([[embed(work/f'live{r}-{k}.png') for k in range(24)] for r in [0,14,2,3]]))
 html=html.replace('@PAW0@',embed(work/'paw-black.png')).replace('@PAW1@',embed(work/'paw-orange.png')).replace('@PAW2@',embed(work/'paw-ragdoll.png'))
 (work/'play.js').write_text(html.split('<script>')[1].split('</script>')[0],encoding='utf-8')
 for t,path in [('INK','ink-smooth.png'),('GINGER','ginger-smooth.png'),('RAG','ragdoll-rest.png')]:
     html=html.replace('@'+t+'@',base64.b64encode((work/path).read_bytes()).decode())
-(out/'Mimo-Ragdoll-v12.html').write_text(html,encoding='utf-8')
+(out/'Mimo-Ragdoll-v13.html').write_text(html,encoding='utf-8')
 assert '<script src=' not in html and '@INK@' not in html
 canvas=Image.new('RGB',(840,350),'#efeee9')
 d=ImageDraw.Draw(canvas)

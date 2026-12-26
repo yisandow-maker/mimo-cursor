@@ -92,6 +92,60 @@ def walk_foot(t,side,rear,length):
     swing=v*v*(3-2*v)
     return length*(1-2*swing+v*(1-v)*(1-2*v)),sin(tau*.5*v)**2*(4.4+.38*length)
 
+def pounce(i,rag,facepic,tail,bib):
+    # One 60-frame leap. Plant the front paws first, then fold the haunches
+    # and shift the hips over alternate back feet without moving the gaze.
+    def ease(a,b):
+        u=max(0,min(1,(i-a)/(b-a)))
+        return u*u*(3-2*u)
+    low=ease(0,10)-ease(31,37)
+    tense=ease(9,12)-ease(29,33)
+    twist=sin(tau*(i-10)/10.5)*tense
+    load=ease(27,32)-ease(32,37)
+    land=ease(42,47)-ease(49,59)
+    stretch=ease(31,37)-ease(44,51)
+    toes=ease(31,36)-ease(50,59)
+    kick=ease(34,39)-ease(42,49)
+    t=max(0,min(1,(i-32)/14))
+    arc=4*t*(1-t)
+    # Shoulders leave the ground a little before the rear paws.
+    x=40-4*low+3*load-3*stretch-4*land
+    y=60+23*low+3*load-9*arc+6*stretch+24*land
+    hx=76+6*low+8*twist+4*load+7*stretch+3*land
+    hy=77-6*low-3*abs(twist)+9*load-17*arc+11*land
+    sx=x+12;sy=78+12*low-19*arc+11*land
+    # Tail tip trails the hips. Keep the plume clear of the ears.
+    tx=94+5*low-14*sin(tau*(i-12)/10.5)*tense+17*stretch+6*land
+    ty=29+7*low+5*twist+25*stretch+14*land-7*load
+    pathargs=(hx+7,hy, hx+24,hy-9, min(113,tx+10),ty+16,tx,ty)
+    if rag:tail(*pathargs)
+    else:stroke(fur,(5.8,1.85),*pathargs)
+    if orange:
+        curve=path(*pathargs)
+        for k in (5,9,13):
+            a,b=curve[k];c,e=curve[k+1]
+            stroke(stripe,5.8-k*.25,a,b,a,b,c,e,c,e)
+    for j in (-1,1):
+        color=dim if j<0 else fur
+        px=72+j*8+6*low+28*kick+6*land
+        py=98+j*1.8-23*kick-3*max(0,j*twist)
+        arm(hx+j*5,hy+3,px,py,color,4-11*low)
+    # Back and breast overlap behind the nearest leg and fluffy neck.
+    stroke(fur,(15,17),sx,sy,sx+9,sy-4,hx-11,hy-5,hx,hy)
+    oval(hx,hy,16+2*low,16,fur)
+    stripes(hx-11,hy-14)
+    if rag:oval(hx-6,hy+5,16,10,'#eee0d1')
+    for j in (-1,1):
+        fx=50+j*7-17*low-(26+j)*toes
+        fy=103+j*2-(23-3*j)*arc-4*stretch+2*land
+        if rag:
+            fx-=(5+2*j)*arc
+            fy+=6*arc
+        arm(sx+j*4,sy,fx,fy,dim if j<0 else fur,2+3*low,6.5)
+    if rag:bib(x+6,y,max(low,land,.82*arc)*.96)
+    facepic(x,y,4-8*low-7*land+4*arc,0 if 47<=i<=48 else 1+.12*tense,.15)
+    return arc
+
 def pose(row,i,ginger=False,face_right=False,walk_length=0):
     global cat,d,orange,fur,dim,accent,rim,stripe
     from plume import tail,bib,outline,head as fluffy
@@ -105,7 +159,9 @@ def pose(row,i,ginger=False,face_right=False,walk_length=0):
     t=i/12;a=t*tau;s=sin(a);c=cos(a);eye=1;ang=0;face=.15
     k=0;up=0;ground=105
     if row==0 and i==9:eye=0
-    if row in (3,4,5,6,7):
+    if row==18:
+        up=pounce(i,rag,facepic,tail,bib)
+    elif row in (3,4,5,6,7):
         k=1 if row==6 else max(0,min(1,(i-2)/6)) if row==5 else max(0,1-i/4) if row==7 else 0
         up=sin(max(0,(i-4)/7)*pi) if row==7 else 0
         b=s*1.3
@@ -215,8 +271,9 @@ def pose(row,i,ginger=False,face_right=False,walk_length=0):
     if rag:outline()
     # An offset contact shadow, followed by a continuous outer keyline.
     scene=blank();d=ImageDraw.Draw(scene)
-    oval(68,106 if row!=11 else 103,32,5,(20,15,20,49))
-    oval(85,101,24,4,(20,15,20,24))
+    jump=up if row==18 else 0
+    oval(68,106 if row!=11 else 103,32-10*jump,5,(20,15,20,round(49-28*jump)))
+    oval(85,101,24-9*jump,4,(20,15,20,round(24-16*jump)))
     scene=scene.filter(ImageFilter.GaussianBlur(3*S))
     mask=cat.getchannel('A')
     halo=Image.new('RGBA',cat.size,'#fffefa')

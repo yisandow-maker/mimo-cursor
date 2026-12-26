@@ -48,8 +48,9 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 <img src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
 </section>
 <section id="guide" hidden>
+<h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。猫咪会压低身子，扭两下屁股，蹬腿扑向逗猫棒。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
 <h2>在这里试一试</h2><p>移动越快，猫跑得越快。点击点在逗猫棒左上方的金色圆珠中心，可以勾选「只显示逗猫棒」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖毛线球，或点两张纸看看。停下 13 秒，小猫会睡着。音量按钮只演示喵叫动画。</p>
-<h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v12.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
+<h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v13.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
 <h2>直接用猫咪当系统指针</h2><p>右键托盘图标，选择「添加四套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Wand、Mimo - Ink、Mimo - Ginger 或 Mimo - Ragdoll 2，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，三只猫的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
@@ -60,8 +61,11 @@ const names=['待机','走路','奔跑','坐下','加载','趴下','睡觉','醒
 let skin=2,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
 // Replay the same bounded, distance-indexed cursor history as Trail.cs.
 const signs=new Image;signs.src='data:image/png;base64,@FACING@';
+const leaps=new Image;leaps.src='data:image/png;base64,@POUNCE@';
+names.push('扭屁股扑击');ms.push(80);
 function follower(){
  const samples=[];
+ let started=-1,ready=0,fastAt=-1000,burst=0,hits=0,spring=0,landing=0,aimX=0,aimY=0;
  let progress=0,lookX=0,prev=-1,lastMotion=-1000,parked=false,stop=0;
  let mirrored=false,west=false,north=false,screen='';
  let coast=0,launch=0,px=0,py=0,gait=0,stride=0,pace=0,stepTime=-1000;
@@ -72,13 +76,14 @@ function follower(){
    samples.push({x,y,s:b?b.s+Math.hypot(x-b.x,y-b.y):0});
    if(samples.length>384)samples.shift();
  }
- function track(t,x,y,w,W,H,wand){
+ function track(t,x,y,w,W,H,wand,allowHunt=false){
    const gap=w*.48+32*.55+2,shape=[w,W,H].join('/');
    const fresh=prev<0||shape!==screen||t-prev>350;
    if(fresh){
      gait=stride=pace=0;stepTime=-1000;samples.length=0;launch=progress=0;prev=t;screen=shape;lastMotion=-1000;parked=false;
      rate=lead=pawMix=walkBand=0;tau=48;grace=16;pending=-1;waiting=false;
      slow=catching=false;priorSpeed=stepStart=0;
+     started=-1;fastAt=-1000;burst=hits=0;
      const sign=x+gap+w/2<W?1:-1;
      push(x+sign*gap,y);push(x,y);
      lookX=samples[0].x;mirrored=west=sign<0;north=false;
@@ -112,7 +117,8 @@ function follower(){
      const cx=a.x+(b.x-a.x)*k,cy=a.y+(b.y-a.y)*k;
      return clamp?[Math.max(w/2,Math.min(W-w/2,cx)),Math.max(w/2,Math.min(H-w/2,cy))]:[cx,cy];
    }
-   const target=Math.max(samples[0].s,end.s-gap),age=t-lastMotion;
+   const target=Math.max(samples[0].s,end.s-gap);
+   let age=t-lastMotion,hunt=-1;
    function park(s,margin){
      function dist(k){const [cx,cy]=point(k);return Math.hypot(cx-x,cy-y)}
      if(dist(s)<margin)for(let k=s-3;k>=Math.max(samples[0].s,s-3*w);k-=3){
@@ -150,7 +156,33 @@ function follower(){
      slow=wand&&rate<(slow?.165:.135);
      if(!slow)catching=false;
    }
-   if(slow){
+   const eligible=wand&&allowHunt;
+   if(!eligible||t<ready||t-fastAt>145)burst=hits=0;
+   if(eligible&&t>=ready&&age===0&&distance>=1.1*Math.max(1,dt)){
+     if(t-fastAt>55)burst=hits=0;
+     burst+=distance;hits++;fastAt=t;
+   }
+   if(started<0&&eligible&&t>=ready&&hits>=3&&burst>=150&&age>=24&&age<85&&target-progress>=.55*w){
+     const [a,b]=point(progress),d=Math.hypot(x-a,y-b);
+     if(d>w*1.12&&d>(target-progress)*.72&&target-progress<6*w){
+       spring=progress;landing=target;aimX=x;aimY=y;
+       started=t;ready=t+8000;catching=slow=false;
+     }
+   }
+   if(started>=0){
+     const elapsed=t-started;
+     if(!eligible||Math.hypot(aimX-x,aimY-y)>Math.max(20,w*.48)||elapsed>=960){
+       started=-1;launch=progress;parked=waiting=false;lastMotion=t;age=0;
+     }else{
+       hunt=Math.floor(elapsed/16);
+       const u=Math.max(0,Math.min(1,(elapsed-496)/240));
+       launch=progress=spring+(landing-spring)*u*u*(3-2*u);
+       parked=false;
+     }
+   }
+   if(hunt>=0){
+     slow=catching=false;
+   }else if(slow){
      catchUp();launch=progress;parked=false;
    }else if(age===0){
      const diff=waiting?0:Math.max(0,target-lead-progress);
@@ -171,7 +203,7 @@ function follower(){
    pace+=(speed-pace)*(1-Math.exp(-dt/55));
    const resting=!gait||parked&&age>grace&&Math.abs(stop-progress)<1;
    if(speed>.035)stepTime=t;
-   if(slow&&!catching){gait=0;pace=0;stepTime=-1000}
+   if(hunt>=0||slow&&!catching){gait=0;pace=0;stepTime=-1000}
    else if(slow){
      stride=(stepStart+24*(t-takeoff)/flight)%48;
      gait=t===takeoff||t-stepTime>=100?0:1;
@@ -198,15 +230,16 @@ function follower(){
    if(resting&&Math.abs(x-cx)>w*.2)mirrored=west;
    pawMix=Math.max(0,pawMix-dt/100,Math.min(1,(age-255)/120));
    const row=(gait===2?20:walkBand===3?16:50+walkBand*4)+Math.floor(stride/12);
-   return {left:cx-w/2,top:cy-w/2,mirrored,west,north,gait,row,phase:Math.floor(stride),k:pawMix};
+   return {left:cx-w/2,top:cy-w/2,mirrored,west,north,gait,row,hunt,phase:Math.floor(stride),k:pawMix};
  }
  return {track};
 }
 let path=follower(),textPath=follower();
 function paint(el,r,f,g=skin,mirror=false){
  const letter=mirror&&(r===6||r===14);
- const im=letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
+ const im=r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
  if(letter){r=g*2+(r===14?1:0);mirror=false}
+ else if(r>=62)r=g*5+r-62;
  else if(r>=50)r=6+g*12+r-50;
  let ctx=el.getContext('2d');ctx.clearRect(0,0,128,128);ctx.save();if(mirror){ctx.translate(128,0);ctx.scale(-1,1)}ctx.drawImage(im,128*f,128*r,128,128,0,0,128,128);ctx.restore();el.key=key;
 }
@@ -217,9 +250,9 @@ function color(g){skin=g;document.querySelectorAll('.switch button').forEach((b,
 function build(){
  field.hidden=tab!==0;$('.bar').hidden=tab!==0;grid.hidden=tab>=2;$('#guide').hidden=tab!==2;$('#catalog').hidden=tab!==3;
  grid.classList.toggle('all',tab===1);grid.replaceChildren();buttons=[];
- (tab===1?names.slice(0,skin===2?18:16).map((_,i)=>i):demo).forEach((r,i)=>{
+ (tab===1?names.slice(0,skin===2?18:16).map((_,i)=>i).concat(18):demo).forEach((r,i)=>{
  let b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span');cv.width=cv.height=128;
- label.textContent=tab===1?names[i]:i===11?['换成橘猫','换成布偶','换成黑猫'][skin]:captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
+ label.textContent=tab===1?names[r]:i===11?['换成橘猫','换成布偶','换成黑猫'][skin]:captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
  b.onclick=()=>{if(tab===1){item.t=performance.now();return}if(i===11)return color((skin+1)%3);reverse=false;play(r,r===6?3400:0)};
  b.onmouseenter=()=>{item.t=performance.now()};
  });
@@ -307,7 +340,7 @@ function tick(now){
  let f=Math.floor(Math.max(0,now-start)/ms[row])%12;
  const idx=row===15&&reverse?11-f:f;
  let w=cat.offsetWidth,W=field.clientWidth,H=field.clientHeight,X=x*W,Y=y*H;
- const at=path.track(now,X,Y,w,W,H,true);
+ const at=path.track(now,X,Y,w,W,H,true,inside&&!drag&&!auto&&row<=2&&now>=until&&!$('#showTip').checked);
  flip=!auto&&at.mirrored;
  if(row>=16){
    const age=now-start,exit=leaving>=0;
@@ -316,9 +349,14 @@ function tick(now){
    paint(cat,r,k,skin,flip);
  }else if(!auto&&row<=2&&now>=until){
    const phase=at.phase;
-   if(at.gait)paint(cat,at.row,phase%12,skin,flip);
-   else paint(cat,0,row===0?f:0,skin,flip);
-   if(row===0)statusEl.textContent=at.gait?'追上来':names[0];
+   if(at.hunt>=0){
+     paint(cat,62+Math.floor(at.hunt/12),at.hunt%12,skin,flip);
+     statusEl.textContent=names[18];
+   }else{
+     if(at.gait)paint(cat,at.row,phase%12,skin,flip);
+     else paint(cat,0,row===0?f:0,skin,flip);
+     if(row===0||statusEl.textContent===names[18])statusEl.textContent=at.gait?'追上来':names[row];
+   }
  }else if(row===1||row===2){
    const phase=Math.floor(Math.max(0,now-start)*4/ms[row])%48;
    paint(cat,16+(row-1)*4+Math.floor(phase/12),phase%12,skin,flip);
@@ -331,7 +369,10 @@ function tick(now){
  }
  buttons.forEach(({r,b,cv,t},i)=>{let live=tab===1||t>=0&&now-t<ms[r]*12,other=!tab&&i===11;
  let f=live?Math.floor(Math.max(0,now-Math.max(t,0))/ms[r])%12:[3,2,2,2,3,2,5,5,2,8,2,0][i];
- if(r>=16){
+ if(r===18){
+    const k=Math.min(59,Math.floor((Math.max(0,t<0?now:now-t)%1650)/16));
+    paint(cv,62+Math.floor(k/12),k%12,skin);
+ }else if(r>=16){
     const dt=t<0?700:Math.max(0,now-t);
     const phase=dt<624?2:dt>=2544&&dt<2856?4:0;
     paint(cv,r+8+phase,phase===2?Math.floor(dt/52):phase===4?Math.floor((dt-2544)/26):Math.floor(Math.max(0,dt-624)/160)%12);

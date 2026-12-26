@@ -32,5 +32,29 @@ for i in range(160):
             strip.paste(tile,(0,104*(39,51,59).index(i)))
     frames.append(page)
 strip.save(work/'chase-review.png')
-frames[0].save(out/'预览'/'Mimo-Chase-v12.gif',save_all=True,append_images=frames[1:],duration=[20,30]*80,loop=0,disposal=1)
+frames[0].save(out/'预览'/'Mimo-Chase-v13.gif',save_all=True,append_images=frames[1:],duration=[20,30]*80,loop=0,disposal=1)
 print('160 samples x 3 skins, verified stop distances.')
+
+# Use the actual native coordinates and the same 60 rendered frames per skin.
+leaps=Image.open(work/'pounce.png')
+moves=[tuple(map(int,r)) for r in csv.reader((work/'pounce-path.csv').read_text(encoding='utf-8-sig').splitlines())]
+assert [r[6] for r in moves if r[6]>=0]==list(range(60))
+assert moves[0][:3]==moves[-1][:3]
+frames=[]
+for t in range(0,3200,20):
+    x,cx,cy,gait,phase,row,hunt,flip=moves[(t+8)//16]
+    page=Image.new('RGB',(536,372))
+    for g,color in enumerate(('#f1ede6','#e6eef3','#dce7df')):
+        tile=Image.new('RGB',(536,124),color)
+        if hunt>=0:sprite=frame(leaps,g*60+hunt)
+        elif gait and row>=50:sprite=frame(steps,(6+g*12+row-50)*12+phase%12)
+        else:sprite=frame(cats[g],row*12+phase%12 if gait else 0)
+        sprite=sprite.resize((84,84),Image.Resampling.LANCZOS)
+        if flip:sprite=ImageOps.mirror(sprite)
+        tile.paste(sprite,(cx,cy),sprite)
+        wand=wands[t//50%24]
+        tile.paste(wand,(x-5,57),wand)
+        page.paste(tile,(0,124*g))
+    frames.append(page)
+frames[54].save(work/'mid-pounce.png')
+frames[0].save(out/'预览'/'Mimo-Pounce-v13.gif',save_all=True,append_images=frames[1:],duration=20,loop=0,disposal=1)
