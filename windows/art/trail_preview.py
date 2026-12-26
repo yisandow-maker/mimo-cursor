@@ -1,4 +1,5 @@
 """Play the native controller's captured coordinates with the same three skins and their walk and run cycles."""
+from mimo_version import VERSION
 from draw import out,work
 from textpaw import frame
 from PIL import Image,ImageOps
@@ -32,7 +33,7 @@ for i in range(160):
             strip.paste(tile,(0,104*(39,51,59).index(i)))
     frames.append(page)
 strip.save(work/'chase-review.png')
-frames[0].save(out/'预览'/'Mimo-Chase-v13.gif',save_all=True,append_images=frames[1:],duration=[20,30]*80,loop=0,disposal=1)
+frames[0].save(out/'预览'/f'Mimo-Chase-v{VERSION}.gif',save_all=True,append_images=frames[1:],duration=[20,30]*80,loop=0,disposal=1)
 print('160 samples x 3 skins, verified stop distances.')
 
 # Use the actual native coordinates and the same 60 rendered frames per skin.
@@ -57,4 +58,4 @@ for t in range(0,3200,20):
         page.paste(tile,(0,124*g))
     frames.append(page)
 frames[54].save(work/'mid-pounce.png')
-frames[0].save(out/'预览'/'Mimo-Pounce-v13.gif',save_all=True,append_images=frames[1:],duration=20,loop=0,disposal=1)
+frames[0].save(out/'预览'/f'Mimo-Pounce-v{VERSION}.gif',save_all=True,append_images=frames[1:],duration=20,loop=0,disposal=1)

@@ -305,7 +305,7 @@ class Mimo:Form{
         pause.Click+=delegate{paused=!paused;if(paused)ear.Restore();pause.Text=paused?"继续跟随":"暂停并隐藏";};
         menu.Items.Add(pause);
         menu.Items.Add("退出 Mimo",null,delegate{Close();});
-        tray=new NotifyIcon{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath),Text="Mimo  ·  双击换猫，右键设置",ContextMenuStrip=menu,Visible=true};
+        tray=new NotifyIcon{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath),Text="Mimo "+Application.ProductVersion+"  ·  双击换猫，右键设置",ContextMenuStrip=menu,Visible=true};
         tray.DoubleClick+=delegate{selectCat((skin+1)%3);};
         buffer=Marshal.AllocHGlobal(128);
         RawDevice mouse=new RawDevice{page=1,usage=2,flags=0x100,target=Handle};
@@ -656,7 +656,7 @@ class Mimo:Form{
         }
         bool fresh;
         using(var one=new Mutex(true,@"Local\Mimo.CatPointer.20261226",out fresh)){
-            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo-Ragdoll-v13.exe。","Mimo");return 0;}
+            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo "+Application.ProductVersion+"。","Mimo");return 0;}
             var app=new Mimo(false);
             try{
                 Application.ThreadException+=delegate(object sender,ThreadExceptionEventArgs e){

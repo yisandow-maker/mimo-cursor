@@ -137,12 +137,14 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe build.py
 ```
 
+从 v1.0.0 起，Windows 版和离线试玩页共用[版本号](windows/art/mimo_version.py)。修复问题或微调手感升补丁号，新增动作或猫咪升次版本号，不兼容的改动升主版本号。
+
 构建会从绘图代码生成三只猫的动画、四套系统指针和两个可以单独使用的文件。
 
 | 文件 | 用法 |
 | --- | --- |
-| `result/Mimo-Ragdoll-v13.html` | 双击用浏览器试玩，不更改系统指针 |
-| `result/Mimo-Ragdoll-v13.exe` | 双击启动桌面版。双击托盘猫咪换猫，右键打开设置 |
+| `result/Mimo-Ragdoll-v1.0.0.html` | 双击用浏览器试玩，不更改系统指针 |
+| `result/Mimo-Ragdoll-v1.0.0.exe` | 双击启动桌面版。双击托盘猫咪换猫，右键打开设置 |
 
 网页里可以拖毛线球、点桌上的文件，还能打开「动作图鉴」和「指针图鉴」。这些互动只在网页中生效。
 

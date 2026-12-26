@@ -1,8 +1,9 @@
 """Run Mimo's hidden self-check. No tray, mouse registration, settings writes or installation."""
 from pathlib import Path
 import subprocess
+from art.mimo_version import VERSION
 root=Path(__file__).resolve().parents[1]
-test=subprocess.run([str(root/'result'/'Mimo-Ragdoll-v13.exe'),'--check'],cwd=root/"work"/"windows",capture_output=True,timeout=18)
+test=subprocess.run([str(root/'result'/f'Mimo-Ragdoll-v{VERSION}.exe'),'--check'],cwd=root/"work"/"windows",capture_output=True,timeout=18)
 if test.returncode:
     print(test.returncode,test.stderr.decode('utf-8','replace'))
     raise SystemExit(1)

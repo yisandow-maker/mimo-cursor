@@ -1,4 +1,5 @@
 """Build the third skin, text paw, box trick, desktop preview and matching Windows scheme."""
+from mimo_version import VERSION
 import draw as r, textpaw as paw, pointers as p, plume
 from draw import work,out,base
 from PIL import Image,ImageDraw
@@ -65,7 +66,7 @@ def preview():
         im.paste(tip,(194,14),tip)
         frames.append(im)
     frames[22].save(work/'rag-preview.png')
-    frames[0].save(out/'预览'/'Mimo-Ragdoll-v13.gif',save_all=True,append_images=frames[1:],duration=50,loop=0,disposal=1)
+    frames[0].save(out/'预览'/f'Mimo-Ragdoll-v{VERSION}.gif',save_all=True,append_images=frames[1:],duration=50,loop=0,disposal=1)
 if __name__=='__main__':
     test()
     if 'preview' in sys.argv:preview()
