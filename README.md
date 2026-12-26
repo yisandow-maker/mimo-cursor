@@ -1,17 +1,17 @@
-<h1 align="center">Mimo · 猫咪指针</h1>
+<h1 align="center">Mimo · 猫咪和狗狗指针</h1>
 
 <p align="center">
   谁不想上班的时候逗逗猫呢
 </p>
 
 <p align="center">
-  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/download/v9/Mimo-Ragdoll-v9.exe"><strong>下载 Windows v9 · EXE</strong></a>　·　
-  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/tag/v9">版本说明与校验值</a>　·　
-  <a href="#macos">macOS 实验版</a>
+  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.2.2/Mimo-Ragdoll-v1.2.2.exe"><strong>下载 Windows 版</strong></a>　·　
+  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.2.2/Mimo-Schnauzer-macOS-v1.2.2.zip"><strong>下载 macOS 试用版</strong></a>　·　
+  <a href="https://github.com/yisandow-maker/mimo-cursor/releases/tag/v1.2.2">v1.2.2 版本说明与校验值</a>
 </p>
 
 <p align="center">
-  <img src="docs/chase.gif" width="536" alt="黑猫、橘猫和布偶沿鼠标轨迹追赶逗猫棒，停下后逐渐收步">
+  <img src="docs/chase.gif" width="536" alt="四只猫沿鼠标轨迹追赶逗猫棒，停下后逐渐收步">
 </p>
 
 ## 为什么做了 Mimo
@@ -20,24 +20,32 @@
 
 目前已录入黑猫、橘猫和我家可爱的球球！！！
 
+最近又来了同事家的银渐层。看着一脸不好惹，坐下来就开始舔鸡腿。
+
+现在还有一只雪纳瑞。它不爱玩球，最喜欢叼着小兔公仔晃来晃去，等你跟它抢。
+
 <p align="center">
   <img src="docs/ragdoll.gif" width="594" alt="布偶的三个动作，走路、伸爪扒拉文字指针、倒着窝进纸箱">
 </p>
 
-## 先把猫接到桌面上
+## 先把它接到桌面上
 
-1. **Windows 10 / 11** 用户下载 [Mimo-Ragdoll-v9.exe](https://github.com/yisandow-maker/mimo-cursor/releases/download/v9/Mimo-Ragdoll-v9.exe)，双击运行，无需安装。已有旧版时，先从托盘退出旧版。
-2. v9 默认出场的是布偶。**双击任务栏通知区的猫咪图标**，可以在黑猫、橘猫和布偶之间切换。找不到图标时，点开任务栏的 `∧`。
-3. 试着点一下桌面。逗猫棒左上角的**金色小圆珠**就是实际点击位置。猫咪会晚一点追上来，指针不会等它。
+这一版默认出场的是雪纳瑞。用过旧版的话，先退出旧版再打开。
 
-> v9 的 EXE 没有数字签名。[发布页](https://github.com/yisandow-maker/mimo-cursor/releases/tag/v9)列出了文件大小和 SHA-256。用过自定义指针的话，建议先保存当前方案。
+- **Windows 10 / 11**　下载 [单文件 EXE](https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.2.2/Mimo-Ragdoll-v1.2.2.exe)，双击运行。双击任务栏通知区的图标，可以轮换雪纳瑞、黑猫、橘猫、布偶和银渐层。右键「切换伙伴」可以直接选。
+- **macOS 12 及以上**　下载 [Mac 通用包](https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.2.2/Mimo-Schnauzer-macOS-v1.2.2.zip)，解压后把 `Mimo.app` 拖到「应用程序」。点菜单栏的狗狗图标，可以点播动作，或换成黑猫、橘猫。包内包含 Apple 芯片和 Intel 两种架构。详见 [Mac 使用说明](mac/使用说明.txt)。
+- **想先试玩**　下载 [Windows 完整包](https://github.com/yisandow-maker/mimo-cursor/releases/download/v1.2.2/Mimo-Schnauzer-Windows-v1.2.2.zip)，解压后用浏览器打开 HTML 文件。包里还有桌面程序、七套指针和动作预览。
 
-## 在桌面上逗逗它
+> Windows EXE 未签名。Mac 版由 Windows 交叉编译，仅做临时签名，未经 Apple 公证，尚未在 Mac 真机上验证，系统可能阻止打开。可在[发布页](https://github.com/yisandow-maker/mimo-cursor/releases/tag/v1.2.2)核对 SHA-256，或下载[上一版银渐层](https://github.com/yisandow-maker/mimo-cursor/releases/tag/v1.1.2)。
+
+## 在 Windows 桌面上逗逗它
 
 ![黑猫的走路、拍爪、伸懒腰、打滚、喵叫、呼噜、摔倒和睡觉等动作演示](docs/actions.gif)
 
 | 你来试试 | 小猫的反应 |
 | --- | --- |
+| 慢慢挪动逗猫棒 | 追上来，停在旁边等你再动 |
+| 快速划过一段距离再停住 | 伏低身子，扭两下屁股，突然扑上来 |
 | 分别按鼠标左键、右键和中键 | 拍左爪、拍右爪、两只爪子一起扑 |
 | 按住左键拖动 | 伸个懒腰，把前爪探出去 |
 | 上下滚动滚轮 | 猫咪跟着打滚。雪纳瑞原地追尾巴，向上滚往左追，向下滚往右追 |
@@ -46,6 +54,13 @@
 | 放下鼠标 | 先坐下，再趴下，大约 13 秒后睡着 |
 
 不想等的话，右键托盘图标，打开 **「试试动作」** 就能逐个点播。
+
+<details>
+<summary>看四只猫一起扭屁股扑击</summary>
+
+![四只猫伏低身子再扑向逗猫棒](docs/pounce.gif)
+
+</details>
 
 ### 写字的时候，它也闲不住
 
@@ -66,13 +81,24 @@
 
 ### 雪纳瑞来上班了
 
-从这份源码构建的 Windows 版和离线试玩页默认显示雪纳瑞。双击托盘图标可以轮换五只伙伴，右键选择「切换伙伴」可以直接选。上方的 v9 下载包还没有雪纳瑞和银渐层。
+![雪纳瑞叼着小兔邀你抢，玩累了抱着它睡觉](docs/schnauzer.gif)
 
-雪纳瑞有一套自己的 17 种指针。用小兔公仔左上角的箭头点击，移到文字上会出现小骨头，悬停链接时狗爪上的小吊牌会晃。切回猫咪就换回逗猫棒。
+Windows 上，雪纳瑞有一套自己的 17 种指针。用小兔公仔左上角的箭头点击，移到文字上会出现小骨头，悬停链接时狗爪上的小吊牌会晃。切回猫咪就换回逗猫棒。
 
 雪纳瑞会摇着短尾巴追过来，停下就吐着舌头看你。鼠标停下约 12 秒，它会用前爪把小兔扒进窝，抱着入睡。静止满 30 秒，它有 40% 的机会叼住小兔的蓝围巾，左右甩两下，等你来抢，40% 的机会歪着脑袋听声，剩下 20% 继续睡觉。动一下鼠标就会收起动作。想直接看，可以右键托盘图标，打开「试试动作」。听声和汪叫都只播放动画，不使用麦克风。
 
+<details>
+<summary>看看公仔指针和滚轮追尾巴</summary>
+
+![小兔公仔和狗狗指针](docs/plush.gif)
+
+![滚轮向上往左追，向下往右追](docs/turn.gif)
+
+</details>
+
 ### 银渐层的两个小把戏
+
+![银渐层扒拉文字指针、坐在猫碗里拍毛球、歪头舔鸡腿](docs/silver.gif)
 
 把鼠标停住 30 秒，它有 40% 的机会窝进透明猫碗，抬爪拍毛球。还有 40% 的机会坐下来抬起后腿，眯着眼睛舔肉垫。剩下 20% 继续休息。动一下鼠标，它就回来追逗猫棒。也可以右键托盘图标，在「试试动作」里点「猫碗举爪」或「舔鸡腿」。
 
