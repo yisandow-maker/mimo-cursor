@@ -250,7 +250,7 @@ class Mimo:Form{
         menu.Items.Add(quiet);
         var cat=new ToolStripMenuItem("切换猫咪");
         var firstRest=new ToolStripMenuItem("猫碗举爪");
-        var secondRest=new ToolStripMenuItem("回头瞪你");
+        var secondRest=new ToolStripMenuItem("舔鸡腿");
         firstRest.Click+=delegate{previewRest=1;};
         secondRest.Click+=delegate{previewRest=2;};
         Action<int> selectCat=delegate(int next){
@@ -258,7 +258,7 @@ class Mimo:Form{
             for(int i=0;i<4;i++)((ToolStripMenuItem)cat.DropDownItems[i]).Checked=i==skin;
             firstRest.Visible=secondRest.Visible=skin>=2;
             firstRest.Text=skin==3?"猫碗举爪":"钻纸箱 · 倒着看你";
-            secondRest.Text=skin==3?"回头瞪你":"翻身 · 摊开晒肚皮";
+            secondRest.Text=skin==3?"舔鸡腿":"翻身 · 摊开晒肚皮";
             huntDemo=-1000;
             rest.Reset(now);previewRest=0;
             textPaw.Reset();motion.Play(motion.calm?0:12,now);

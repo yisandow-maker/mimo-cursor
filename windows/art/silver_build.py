@@ -60,7 +60,7 @@ def preview(cat,paw):
     for j in range(120):
         page=Image.new('RGB',(600,218),'#f2efe8')
         d=ImageDraw.Draw(page)
-        for col,label in enumerate(('扒拉文字指针','猫碗举爪','回头瞪你')):
+        for col,label in enumerate(('扒拉文字指针','猫碗举爪','舔鸡腿')):
             x=col*200
             if col:d.rectangle((x,0,x+199,217),('#e2eff0','#ebe6f6')[col-1])
             d.text((x+100,190),label,font=font,fill='#343442',anchor='mm')
@@ -71,9 +71,8 @@ def preview(cat,paw):
                 d.ellipse((x+38,61,x+43,66),'#ffb842')
             else:
                 if j<16:row,k=25+col,j*12//16
-                elif j<100:row,k=23+col,((j-16)*12//42)%12
-                elif j<112:row,k=27+col,j-100
-                else:row,k=5,(j-112)*12//8
+                elif j<112:row,k=23+col,((j-16)//4)%12
+                else:row,k=27+col,round((j-112)*11/7)
                 pic=frame(cat,row*12+k)
             pic=pic.resize((176,176),Image.Resampling.LANCZOS)
             page.paste(pic,(x+12,6),pic)

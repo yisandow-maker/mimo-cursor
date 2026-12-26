@@ -55,7 +55,7 @@ def bib(x,y,k=0):
     oval(x+2,y+12-4*k,17,17-5*k,'#edf0f4')
     oval(x,y+11-4*k,15,16-6*k,snow)
 
-def head(x,y,angle=0,eye=1,face=0,mouth=0,glare=.5,back=False):
+def head(x,y,angle=0,eye=1,face=0,mouth=0,glare=.5):
     layer=blank()
     r.d=ImageDraw.Draw(layer)
     cx=x+3*(1-face)
@@ -64,36 +64,34 @@ def head(x,y,angle=0,eye=1,face=0,mouth=0,glare=.5,back=False):
             fill(col,*[cx+side*v if j%2==0 else y+v for j,v in enumerate(p)])
         ear('#9397a6',10,-17,12,-24,21,-31,26,-31,27,-23,25,-14,22,-8)
         ear('#eeeef2',10,-17,15,-25,23,-29,25,-29,25,-24,24,-17,21,-11)
-        if not back:
-            ear('#d39fa5',13,-17,16,-22,20,-25,23,-26,23,-22,22,-16,20,-13)
-            ear('#f5c9c8',16,-17,18,-20,20,-22,22,-23,22,-19,21,-16,19,-15)
+        ear('#d39fa5',13,-17,16,-22,20,-25,23,-26,23,-22,22,-16,20,-13)
+        ear('#f5c9c8',16,-17,18,-20,20,-22,22,-23,22,-19,21,-16,19,-15)
     oval(cx,y-2,27,21.7,'#9296a4')
     oval(cx,y-2.5,26.6,21.1,'#d4d8df')
     oval(cx,y+.2,26.1,18.3,'#eceef0')
     oval(cx,y+4,24.8,14.1,'#f9f9f7')
-    if not back:
-        mx=cx-5*(1-face)
-        for j in (-1,1):
-            X=mx+j*(9.5+.55*face)
-            Y=y+j*(1-face)*.8
-            w=5.65-(1-face)*(1.22 if j<0 else .15)
-            if eye>.21:
-                almond(X,Y,j,w,eye,glare)
-            else:
-                bend=-4 if eye<0 else 3.5
-                stroke(ink,1.2,X-w,Y,X-3,Y+bend,X+3,Y+bend,X+w,Y)
-            oval(mx+4*j,y+9,6.4,5.2,snow)
-            for h in (0,3.2):
-                stroke('#a7aab5',(.51,.14),mx+j*11,y+7+h,mx+j*14,y+6+h,mx+j*16,y+6+1.2*h,mx+j*18,y+6+1.35*h)
-        if mouth:
-            oval(mx,y+11,3.8,5*mouth,'#612738')
-            oval(mx,y+12.1,2.65,3*mouth,'#ff919e')
+    mx=cx-5*(1-face)
+    for j in (-1,1):
+        X=mx+j*(9.5+.55*face)
+        Y=y+j*(1-face)*.8
+        w=5.65-(1-face)*(1.22 if j<0 else .15)
+        if eye>.21:
+            almond(X,Y,j,w,eye,glare)
         else:
-            stroke('#65555c',.61,mx,y+7,mx,y+8,mx,y+9,mx,y+10)
-            for j in (-1,1):
-                stroke('#65555c',(.70,.26),mx,y+10,mx+j,y+10.4,mx+1.6*j,y+10.8,mx+2.4*j,y+11.6)
-        for k,col in ((2.6,'#815e61'),(1.94,'#eaa7a5')):
-            fill(col,mx-k,y+5,mx-k,y+4,mx+k,y+4,mx+k,y+5,mx+k,y+5.8,mx,y+6+k*.7,mx,y+6+k*.7,mx,y+6+k*.7,mx-k,y+5.8,mx-k,y+5)
+            bend=-4 if eye<0 else 3.5
+            stroke(ink,1.2,X-w,Y,X-3,Y+bend,X+3,Y+bend,X+w,Y)
+        oval(mx+4*j,y+9,6.4,5.2,snow)
+        for h in (0,3.2):
+            stroke('#a7aab5',(.51,.14),mx+j*11,y+7+h,mx+j*14,y+6+h,mx+j*16,y+6+1.2*h,mx+j*18,y+6+1.35*h)
+    if mouth:
+        oval(mx,y+11,3.8,5*mouth,'#612738')
+        oval(mx,y+12.1,2.65,3*mouth,'#ff919e')
+    else:
+        stroke('#65555c',.61,mx,y+7,mx,y+8,mx,y+9,mx,y+10)
+        for j in (-1,1):
+            stroke('#65555c',(.70,.26),mx,y+10,mx+j,y+10.4,mx+1.6*j,y+10.8,mx+2.4*j,y+11.6)
+    for k,col in ((2.6,'#815e61'),(1.94,'#eaa7a5')):
+        fill(col,mx-k,y+5,mx-k,y+4,mx+k,y+4,mx+k,y+5,mx+k,y+5.8,mx,y+6+k*.7,mx,y+6+k*.7,mx,y+6+k*.7,mx-k,y+5.8,mx-k,y+5)
     r.cat.alpha_composite(spin(layer,angle,cx,y))
     r.d=ImageDraw.Draw(r.cat)
 
@@ -154,24 +152,58 @@ def bowl(t,k):
         oval(bx-.8,by-1,7.9,7.6,snow)
         oval(bx-3,by-3,3,3,'#f2f8ff')
 
-def stare(t,k):
-    # Start turned away. The eyes open first, then narrow over the shoulder.
-    turn=max(0,min(1,(k-.25)*1.55))
-    x=54+23*turn
-    y=64-8*k+sin(t)*1.2
-    oval(60,79,31,28,shade)
-    oval(60,78,30,27,coat)
-    head(x,y,10*turn+2*sin(t),1,.97,glare=.16+turn*(.64+.17*cos(t)),back=k<.47)
-    fill('#a7aeba',29,79,35,55,63,56,72,70,83,83,95,94,78,104,56,116,23,105,29,79)
-    oval(54,85,27,22,'#d0d5dd')
-    oval(51,84,24,21,'#e3e7ec')
-    for j in range(3):
-        stroke('#bac1cc',(2.4,.2),37+8*j,69-2*j,43+8*j,72-2*j,43+8*j,75-2*j,44+8*j,80-2*j)
-    tail(35,96,44,110,84,117,100+5*sin(t),94-8*cos(t))
-    if k==1 and 1< t <2.8:
-        u=sin((t-1)*pi/1.8)
-        for dx,dy in [(5,0),(0,8)]:
-            stroke('#f5b72c',1.25,104-dx*u,30-dy*u,104,30,104,30,104+dx*u,30+dy*u)
+def groom(i,k,rise):
+    # Two strokes across the inner edge of the hind paw, then a suspicious pause.
+    # The heel stays anchored to the haunch as the toes roll towards the viewer.
+    t=tau*i/12
+    lick=(0,.48,1,.72,.08,.35,.95,.66,0,0,0,0)[i]
+    dip=(0,.52,1,.58,.08,.45,.95,.55,.10,0,0,0)[i]
+    lift=k*(1-.12*max(0,-sin(t))**2)
+    hx=44+5*k+2*dip
+    hy=63-9*k+4*dip
+    angle=3+14*lift+5*dip
+    tail(74,93,86,102+4*k-18*rise,101+3*k-6*rise,102-53*rise,112-2*k-27*rise,97-k*(10+5*sin(t))-80*rise)
+
+    # Rounded silver flank, white belly and two weight-bearing front legs.
+    oval(62+4*k,84,26+3*k,22,coat)
+    oval(77+4*k,89,12+3*k,17,'#bcc3cf')
+    oval(76+4*k,88,12+3*k,16,'#e0e4ea')
+    oval(55,83,20,21,'#f5f6f7')
+    for x in (40,56):
+        foot=x-3*k
+        stroke('#bdc3cc',(8.8,7.6),x+3,75,x,87,foot,94,foot,100)
+        stroke(snow,(8,6.6),x+3,75,x,87,foot,94,foot,100)
+        oval(foot,100,7.6,6.6,snow)
+    bib(hx,hy)
+    head(hx,hy,angle,1-.72*dip,.88+.12*k,glare=.53+.33*lift)
+
+    # The leg swings out before folding up against the cheek.
+    px=72-2*lift+12*sin(pi*lift)
+    py=96-29*lift+dip
+    for color,w in ((shade,10.5),('#e3e7ed',9.3)):
+        stroke(color,(w+1,w),80,93,89,90,px+7*lift,py+11*lift,px,py)
+    stroke('#f7f8f9',(7.5,9.3),81,94,87,91,px+7*lift,py+11*lift,px,py)
+    oval(px,py,10.5,8.5+2*lift,'#a9afba')
+    oval(px,py,9.45,7.65+2*lift,snow)
+    # Roll the pads into view from the underside of the toes.
+    roll=min(1,max(0,(lift-.23)*1.8))
+    if roll:
+        cy=py+(1-roll)*6
+        oval(px,cy+2*roll,5.2,3.8*roll,pad)
+        for dx,dy in ((-5,-2),(0,-5),(5,-2)):
+            oval(px+dx,cy+dy*roll,2,2.25*roll,pad)
+
+    # Rotate the mouth anchor with the head. The tongue curls up the paw
+    # on the return stroke, instead of hanging below the chin.
+    if lick>.1:
+        a=angle*pi/180
+        x=hx+10*sin(a)
+        y=hy+10*cos(a)
+        tx=x+(px-4-x)*lick
+        ty=y+(py+(6 if i in (1,2,5,6) else 1)-y)*lick
+        oval(x,y,3.4,2.25,'#662f40')
+        for color,w in (('#b04f67',2.56),('#ff8d9f',1.98)):
+            stroke(color,(w-.65,w),x,y+.4,x+2*lick,y+6*lick,tx-3*lick,ty+2*lick,tx,ty)
 
 def special(row,i):
     phase=(row-24)//2
@@ -179,11 +211,22 @@ def special(row,i):
     u=1 if not phase else (i if phase==1 else 11-i)/11
     k=u*u*(3-2*u)
     if k==0:return r.pose(6 if phase==1 else 0,0,3)
-    if u<.2:
+    if row%2 and phase:
+        # Rise from the sleeping pose, or plant both feet before standing.
+        step=i if phase==1 else 11-i
+        if step<4:
+            return r.pose(5,8-2*step,3) if phase==1 else r.pose(7,11-2*step,3)
+        u=(step-3)/8
+        k=u*u*(3-2*u)
+    elif u<.2:
         return r.pose(7,2+i*2,3) if phase==1 else r.pose(3,0,3)
     r.cat=blank()
     r.d=ImageDraw.Draw(r.cat)
-    (bowl if row%2==0 else stare)(t,k)
+    if row%2==0:
+        bowl(t,k)
+    else:
+        rise=max(0,(i-5)/7) if phase==2 else 0
+        groom(i if not phase else 0,k,rise)
     outline()
     scene=blank()
     r.d=ImageDraw.Draw(scene)

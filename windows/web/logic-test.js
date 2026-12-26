@@ -104,13 +104,20 @@ stage.onpointermove(e);tick(225000,'摊开晒肚皮');stage.onpointerdown({...e,
 colors[3].onclick();nav[1].onclick();tick(time+200)
 assert.equal(grid.children.length,19)
 assert.equal(grid.children[16].children[1].textContent,'猫碗举爪')
-assert.equal(grid.children[17].children[1].textContent,'回头瞪你')
+assert.equal(grid.children[17].children[1].textContent,'舔鸡腿')
 nav[3].onclick();box.onpointerleave();box.onpointerenter(e);tick(time+1080)
 assert.equal(pat.key,'3-44');box.onpointerleave()
-for(const [ticket,name,exit] of [[.2,'猫碗举爪','跳出猫碗'],[.65,'回头瞪你','转过身来']]){
+for(const [ticket,name,exit] of [[.2,'猫碗举爪','跳出猫碗'],[.65,'舔鸡腿','放下后腿']]){
  nav[0].onclick();draw=ticket;tick(time+29999,'睡觉');tick(time+1,name)
- tick(time+624,name);assert(el['#kitty'].key.includes('/3/'))
- stage.onpointermove(e);tick(time+1,exit);tick(time+315,'待机')
+ const loop=ticket<.4?24:25
+ assert(el['#kitty'].key.startsWith((loop+2)+'/0/3/'))
+ tick(time+624,name);assert(el['#kitty'].key.startsWith(loop+'/0/3/'))
+ for(let i=1;i<=12;i++){
+  tick(time+160,name);assert(el['#kitty'].key.startsWith(loop+'/'+(i%12)+'/3/'))
+ }
+ stage.onpointermove(e);tick(time+1,exit)
+ assert(el['#kitty'].key.startsWith((loop+4)+'/0/3/'))
+ tick(time+315,'待机')
 }
 for(let g=0;g<4;g++){
  nav[0].onclick();colors[g].onclick();tick(time+1500);
@@ -174,4 +181,4 @@ for(let g=0;g<4;g++){
  }
  assert(Math.abs(previous-81)<2)
 }
-console.log('PASS: 4 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box, belly, bowl & glare, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')
+console.log('PASS: 4 skins x right-angle, reversal, diagonal and stop, rest timing, interruption, tab selection, 16 frame rows + box, belly, bowl & hind paw grooming, timeouts, text paw hover, double tap, text selection hide, simulated pointer motion, clicks, drag and wheel')

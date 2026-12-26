@@ -48,7 +48,7 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 <img src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
 </section>
 <section id="guide" hidden>
-<h2>银渐层的两个小把戏</h2><p>打开「动作图鉴」看看「猫碗举爪」和「回头瞪你」。银渐层静止满 30 秒会随机挑一个动作，各有 40% 的机会，剩下 20% 继续睡。动一下鼠标就能唤醒它。</p>
+<h2>银渐层的两个小把戏</h2><p>打开「动作图鉴」看看「猫碗举爪」和「舔鸡腿」。银渐层静止满 30 秒会随机挑一个动作，各有 40% 的机会，剩下 20% 继续睡。动一下鼠标就能唤醒它。</p>
 <h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。猫咪会压低身子，扭两下屁股，蹬腿扑向逗猫棒。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
 <h2>在这里试一试</h2><p>移动越快，猫跑得越快。点击点在逗猫棒左上方的金色圆珠中心，可以勾选「只显示逗猫棒」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖毛线球，或点两张纸看看。停下 13 秒，小猫会睡着。音量按钮只演示喵叫动画。</p>
 <h2>在桌面上跟随</h2><p>移动时猫咪会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到猫咪伸爪试探。默认显示逗猫棒和猫咪，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的猫咪图标换猫，右键可调大小、暂停或退出。桌面版不会在桌面放置毛线球和文档。</p>
@@ -245,7 +245,7 @@ function paint(el,r,f,g=skin,mirror=false){
  let ctx=el.getContext('2d');ctx.clearRect(0,0,128,128);ctx.save();if(mirror){ctx.translate(128,0);ctx.scale(-1,1)}ctx.drawImage(im,128*f,128*r,128,128,0,0,128,128);ctx.restore();el.key=key;
 }
 function actionName(r){
- if(skin===3&&(r===16||r===17))return r===16?'猫碗举爪':'回头瞪你';
+ if(skin===3&&(r===16||r===17))return r===16?'猫碗举爪':'舔鸡腿';
  return names[r];
 }
 function choose(r,now){row=r;start=now;statusEl.textContent=actionName(r)}
@@ -269,7 +269,7 @@ function pointer(e){
  if(auto||!inside)path=follower();
  x=Math.min(1,Math.max(0,X/box.width));y=Math.min(1,Math.max(0,Y/box.height));tip.style.left=x*100+'%';tip.style.top=y*100+'%';tip.style.display='block';
  if(drag){ball.style.left=Math.min(box.width-42,Math.max(42,X))+'px';ball.style.top=Math.min(box.height-54,Math.max(46,Y))+'px';play(13,420)}
- else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=skin===3?(row===16?'跳出猫碗':'转过身来'):(row===16?'爬出纸箱':'翻身起来')}
+ else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=skin===3?(row===16?'跳出猫碗':'放下后腿'):(row===16?'爬出纸箱':'翻身起来')}
  else if(row===6||row===5)play(7);
  picked=false;
  if(inside&&Math.abs(dx)>2){let sign=Math.sign(dx);
