@@ -3,7 +3,7 @@ from pointers import *
 def anchor(r,f,g=0):
     b=spr(g,r,f)
     # Use the left ear. When the cat turns, use its reflected ear.
-    rev=r==12 and 4<=f<=8
+    rev=g!=4 and r==12 and 4<=f<=8
     if rev:b=b.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     left=8 if g==2 else 14
     right=46
@@ -12,7 +12,7 @@ def anchor(r,f,g=0):
         # Stabilize the rolling body instead of following the ear around an arc.
         x,y=(44,58) if r==15 else ((26,27) if f<2 else (38,60))
         return x,y
-    if g==3:
+    if g>=3:
         x,y=ear(b,4,top)
         return (127-x if rev else x),y
     for y in range(top,90):

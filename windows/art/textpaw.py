@@ -37,7 +37,8 @@ def pose(ginger,down,ix):
     y=76+1.25*bend-(10 if down else 0)+lean*(10 if down else -5)
     x=55-3*lean
     end=102-6*bend-11*reach
-    if ginger==3:
+    if ginger==4:pass  # Schnauzer draws a short tail with the torso.
+    elif ginger==3:
         from silver import tail,outline,text_pose
         tail(82,99,97,107,109,111,113-2*bend,end)
     elif rag:tail(82,99,97,107,109,111,113-2*bend,end)
@@ -48,7 +49,10 @@ def pose(ginger,down,ix):
     py=107-(7 if down else 63)*reach-(22 if down else 9)*sin(pi*reach)
     swipe=0 if twice else mix(k,[(0,0),(21,0),(27,1),(35,0),(47,0)])
     py+=swipe*(4 if down else 10)
-    if ginger==3:
+    if ginger==4:
+        from schnauzer import text_pose
+        text_pose(x,y,px,py,reach,down,lean,blink,angle,bend)
+    elif ginger==3:
         text_pose(x,y,px,py,reach,down,lean,blink,angle)
         outline()
     elif rag:

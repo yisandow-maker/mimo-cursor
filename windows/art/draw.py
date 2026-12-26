@@ -150,6 +150,9 @@ def pounce(i,rag,facepic,tail,bib):
 
 def pose(row,i,ginger=False,face_right=False,walk_length=0):
     global cat,d,orange,fur,dim,accent,rim,stripe
+    if ginger==4:
+        from schnauzer import pose as dog_pose
+        return dog_pose(row,i,face_right,walk_length)
     from plume import tail,bib,outline,head as fluffy
     rag=ginger in (2,3)
     if ginger==3:

@@ -205,8 +205,8 @@ sealed class Ear:IDisposable {
     static byte[] ReadAnchors(){
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("ears.bin"))
         using(var r=new BinaryReader(s)){
-            var a=r.ReadBytes(1152);
-            if(a.Length!=1152)throw new InvalidDataException();
+            var a=r.ReadBytes(1536);
+            if(a.Length!=1536)throw new InvalidDataException();
             return a;
         }
     }
@@ -287,7 +287,7 @@ sealed class Ear:IDisposable {
             if(!a.Apply(4)||!a.Apply(3))throw new InvalidOperationException();
             a.Restore();if(a.Applied||a.swaps!=91||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
         }
-        for(int skin=0;skin<4;skin++)for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
+        for(int skin=0;skin<5;skin++)for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
             var p=Anchor(i/12,i%12,false,n,skin);var q=Anchor(i/12,i%12,true,n,skin);
             if(Math.Abs(p.X+q.X-n)>1||p.Y!=q.Y||p.Y<1||p.Y>=n)throw new InvalidDataException();
         }

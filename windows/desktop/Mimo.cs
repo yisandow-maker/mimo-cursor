@@ -187,7 +187,7 @@ class Mimo:Form{
     protected override bool ShowWithoutActivation{get{return true;}}
     readonly Stopwatch clock=Stopwatch.StartNew();
     readonly Motion motion=new Motion();
-    readonly Bitmap[] sheets=new Bitmap[10];
+    readonly Bitmap[] sheets=new Bitmap[12];
     long huntDemo=-1000;
     readonly TextPaw textPaw=new TextPaw();
     readonly Rest rest=new Rest();
@@ -198,7 +198,7 @@ class Mimo:Form{
     NotifyIcon tray;
     ContextMenuStrip menu;
     bool paused,hidden,testing,dragging;
-    int skin=3;
+    int skin=4;
     readonly Ear ear;
     int mode;
     long lastDraw=-100;
@@ -230,14 +230,16 @@ class Mimo:Form{
         Location=new Point(-20000,-20000);ClientSize=new Size(84,84);
         sheets[0]=Sheet("ink.png");sheets[1]=Sheet("ginger.png");
         sheets[2]=Sheet("ragdoll.png");sheets[3]=Sheet("silver.png");
-        sheets[4]=Sheet("paw-black.png");sheets[5]=Sheet("paw-orange.png");
-        sheets[6]=Sheet("paw-ragdoll.png");sheets[7]=Sheet("paw-silver.png");
-        sheets[8]=Sheet("facing.png");sheets[9]=Sheet("pounce.png");
+        sheets[4]=Sheet("schnauzer.png");
+        sheets[5]=Sheet("paw-black.png");sheets[6]=Sheet("paw-orange.png");
+        sheets[7]=Sheet("paw-ragdoll.png");sheets[8]=Sheet("paw-silver.png");
+        sheets[9]=Sheet("paw-schnauzer.png");
+        sheets[10]=Sheet("facing.png");sheets[11]=Sheet("pounce.png");
         mem=CreateCompatibleDC(IntPtr.Zero);
         if(test)return;
         prev=Cursor.Position;
         menu=new ContextMenuStrip();
-        foreach(string label in new[]{"动态逗猫棒 + 猫咪","仅指针（17 种状态）","猫耳融合","金色定位点","保留原箭头"}){
+        foreach(string label in new[]{"动态逗猫棒 + 萌宠","仅指针（17 种状态）","耳尖融合","金色定位点","保留原箭头"}){
             int ix=new[]{3,4,0,1,2}[display.DropDownItems.Count];
             int index=display.DropDownItems.Count;
             display.DropDownItems.Add(label,null,delegate{SetMode(ix);});
@@ -248,22 +250,22 @@ class Mimo:Form{
         var quiet=new ToolStripMenuItem("减少动作（停用扒拉和羽毛摆动）"){CheckOnClick=true};
         quiet.CheckedChanged+=delegate{motion.calm=quiet.Checked;motion.Play(0,now,1);};
         menu.Items.Add(quiet);
-        var cat=new ToolStripMenuItem("切换猫咪");
-        var firstRest=new ToolStripMenuItem("猫碗举爪");
-        var secondRest=new ToolStripMenuItem("舔鸡腿");
+        var cat=new ToolStripMenuItem("切换伙伴");
+        var firstRest=new ToolStripMenuItem("鼻尖顶球");
+        var secondRest=new ToolStripMenuItem("歪头听声");
         firstRest.Click+=delegate{previewRest=1;};
         secondRest.Click+=delegate{previewRest=2;};
         Action<int> selectCat=delegate(int next){
             skin=next;
-            for(int i=0;i<4;i++)((ToolStripMenuItem)cat.DropDownItems[i]).Checked=i==skin;
+            for(int i=0;i<cat.DropDownItems.Count;i++)((ToolStripMenuItem)cat.DropDownItems[i]).Checked=i==skin;
             firstRest.Visible=secondRest.Visible=skin>=2;
-            firstRest.Text=skin==3?"猫碗举爪":"钻纸箱 · 倒着看你";
-            secondRest.Text=skin==3?"舔鸡腿":"翻身 · 摊开晒肚皮";
+            firstRest.Text=skin==4?"鼻尖顶球":skin==3?"猫碗举爪":"钻纸箱 · 倒着看你";
+            secondRest.Text=skin==4?"歪头听声":skin==3?"舔鸡腿":"翻身 · 摊开晒肚皮";
             huntDemo=-1000;
             rest.Reset(now);previewRest=0;
             textPaw.Reset();motion.Play(motion.calm?0:12,now);
         };
-        foreach(string name in new[]{"黑猫","橘猫","布偶","银渐层"}){
+        foreach(string name in new[]{"黑猫","橘猫","布偶","银渐层","雪纳瑞"}){
             int index=cat.DropDownItems.Count;
             var item=new ToolStripMenuItem(name){Checked=skin==index};
             item.Click+=delegate{selectCat(index);};
@@ -299,8 +301,12 @@ class Mimo:Form{
         });
         actions.DropDownItems.Add(firstRest);
         actions.DropDownItems.Add(secondRest);
+        actions.DropDownOpening+=delegate{
+            actions.DropDownItems[12].Text=skin==4?"开心摇尾":Motion.names[12];
+            actions.DropDownItems[14].Text=skin==4?"汪一声":Motion.names[14];
+        };
         menu.Items.Add(actions);
-        menu.Items.Add("添加五套系统指针…",null,delegate{
+        menu.Items.Add("添加六套系统指针…",null,delegate{
             settings=true;ear.Restore();
             try{InstallThemes();}finally{settings=false;}
         });
@@ -309,8 +315,8 @@ class Mimo:Form{
         pause.Click+=delegate{paused=!paused;if(paused)ear.Restore();pause.Text=paused?"继续跟随":"暂停并隐藏";};
         menu.Items.Add(pause);
         menu.Items.Add("退出 Mimo",null,delegate{Close();});
-        tray=new NotifyIcon{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath),Text="Mimo "+Application.ProductVersion+"  ·  双击换猫，右键设置",ContextMenuStrip=menu,Visible=true};
-        tray.DoubleClick+=delegate{selectCat((skin+1)%4);};
+        tray=new NotifyIcon{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath),Text="Mimo "+Application.ProductVersion+"  ·  双击换伙伴，右键设置",ContextMenuStrip=menu,Visible=true};
+        tray.DoubleClick+=delegate{selectCat((skin+1)%cat.DropDownItems.Count);};
         buffer=Marshal.AllocHGlobal(128);
         RawDevice mouse=new RawDevice{page=1,usage=2,flags=0x100,target=Handle};
         if(!RegisterRawInputDevices(new[]{mouse},1,Marshal.SizeOf(mouse)))
@@ -325,16 +331,16 @@ class Mimo:Form{
     ToolStripMenuItem pause;
     const string schemeKey=@"Control Panel\Cursors\Schemes";
     static string[] roles="Arrow Help AppStarting Wait Crosshair IBeam NWPen No SizeNS SizeWE SizeNWSE SizeNESW SizeAll UpArrow Hand Pin Person".Split(' ');
-    static string[] themeNames={"Mimo - Ink","Mimo - Ginger","Mimo - Wand","Mimo - Ragdoll 2","Mimo - Silver"};
+    static string[] themeNames={"Mimo - Ink","Mimo - Ginger","Mimo - Wand","Mimo - Ragdoll 2","Mimo - Silver","Mimo - Schnauzer"};
     static void Themes(bool write){
         string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mimo","Pointers-1");
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("themes.zip"))
         using(var zip=new ZipArchive(s,ZipArchiveMode.Read)){
-            if(zip.Entries.Count!=68)throw new InvalidDataException();
+            if(zip.Entries.Count!=85)throw new InvalidDataException();
             using(var live=Assembly.GetExecutingAssembly().GetManifestResourceStream("Live.zip"))
             using(var extra=new ZipArchive(live,ZipArchiveMode.Read))
             for(int i=0;i<themeNames.Length;i++){
-                string dir=i==0?"Ink":i==1?"Ginger":i==2?"Wand":i==3?"Ragdoll":"Silver";
+                string dir=i==0?"Ink":i==1?"Ginger":i==2?"Wand":i==3?"Ragdoll":i==4?"Silver":"Schnauzer";
                 string[] paths=new string[17];
                 for(int j=0;j<17;j++){
                     string file=i==2?Ear.names[j]:roles[j]+(j==0||j==2||j==3||j==14?".ani":".cur");
@@ -365,7 +371,7 @@ class Mimo:Form{
         }
     }
     void InstallThemes(){
-        if(MessageBox.Show("将逗猫棒、黑猫、橘猫、布偶和银渐层保存到当前用户的 %LOCALAPPDATA%\\Mimo\\Pointers-1，添加五套可选方案，并暂停跟随。原有方案保持不变。\n\n在接下来的“指针”页中选择 Mimo - Wand（动态逗猫棒）、Mimo - Ink（黑猫）、Mimo - Ginger（橘猫）、Mimo - Ragdoll 2（布偶）或 Mimo - Silver（银渐层），点“应用”才会生效。继续吗？","Mimo · 添加 Windows 指针",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
+        if(MessageBox.Show("将逗猫棒、黑猫、橘猫、布偶、银渐层和雪纳瑞保存到当前用户的 %LOCALAPPDATA%\\Mimo\\Pointers-1，添加六套可选方案，并暂停跟随。原有方案保持不变。\n\n在接下来的“指针”页中选择 Mimo - Wand（动态逗猫棒）、Mimo - Ink（黑猫）、Mimo - Ginger（橘猫）、Mimo - Ragdoll 2（布偶）、Mimo - Silver（银渐层）或 Mimo - Schnauzer（雪纳瑞），点“应用”才会生效。继续吗？","Mimo · 添加 Windows 指针",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
         try{
             Themes(true);paused=true;pause.Text="继续跟随";
             Process.Start(Path.Combine(Environment.SystemDirectory,"control.exe"),"main.cpl,,1");
@@ -551,14 +557,14 @@ class Mimo:Form{
                     using(var g=Graphics.FromImage(b)){
                         g.InterpolationMode=InterpolationMode.HighQualityBicubic;
                         g.PixelOffsetMode=PixelOffsetMode.Half;
-                        int atlas=skin+(row>=24&&row<44?4:0);
+                        int atlas=skin+(row>=24&&row<44?5:0);
                         int sourceRow=row>=44?row-20:row%24;
                         if(row>=62){
-                            atlas=9;sourceRow=skin*5+row-62;
+                            atlas=11;sourceRow=skin*5+row-62;
                         }else if(row>=50){
-                            atlas=8;sourceRow=8+skin*12+row-50;
+                            atlas=10;sourceRow=10+skin*12+row-50;
                         }else if(flip&&(row==6||row==14)){
-                            atlas=8;sourceRow=skin*2+(row==14?1:0);flip=false;
+                            atlas=10;sourceRow=skin*2+(row==14?1:0);flip=false;
                         }
                         g.DrawImage(sheets[atlas],new Rectangle(0,0,n,n),frame*128,sourceRow*128,128,128,GraphicsUnit.Pixel);
                     }
@@ -634,20 +640,20 @@ class Mimo:Form{
                 using(var app=new Mimo(true)){
                     Ear.Sample(app.sheets,Path.Combine(Environment.CurrentDirectory,"Live-test.png"));
                     Trail.Test();
-                    for(int g=0;g<4;g++){
+                    for(int g=0;g<5;g++){
                         app.skin=g;
                         int rows=g>=2?50:44;
-                        if(app.sheets[g].Height!=(rows-20)*128||app.sheets[g+4].Height!=20*128)
+                        if(app.sheets[g].Height!=(rows-20)*128||app.sheets[g+5].Height!=20*128)
                             throw new Exception("Missing cat or text frames");
                         for(int j=0;j<rows*12;j++){
                             int n=new int[]{52,68,84,104,128,160}[j%6];
                             app.Render(new Point(-20000,-20000),j/12,j%12,j%2==0,n);
                             app.Render(new Point(-19999,-20000),j/12,j%12,j%2==0,n);
                         }
-                        if(app.sheets[9].Height!=20*128)throw new Exception("Pounce atlas");
+                        if(app.sheets[11].Height!=25*128)throw new Exception("Pounce atlas");
                         for(int k=0;k<60;k++)
                             app.Render(new Point(-20000,-20000),62+k/12,k%12,k%2==0,68);
-                        if(app.sheets[8].Height!=56*128)throw new Exception("Walk atlas");
+                        if(app.sheets[10].Height!=70*128)throw new Exception("Walk atlas");
                         for(int k=0;k<144;k++)
                             app.Render(new Point(-20000,-20000),50+k/12,k%12,k%2==0,68);
                         foreach(int row in new[]{6,14})for(int f=0;f<12;f++)
@@ -660,7 +666,7 @@ class Mimo:Form{
         }
         bool fresh;
         using(var one=new Mutex(true,@"Local\Mimo.CatPointer.20261226",out fresh)){
-            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的猫咪图标，选择「退出 Mimo」，再打开 Mimo "+Application.ProductVersion+"。","Mimo");return 0;}
+            if(!fresh){MessageBox.Show("Mimo 已在运行。请先右键任务栏通知区的 Mimo 图标，选择「退出 Mimo」，再打开 Mimo "+Application.ProductVersion+"。","Mimo");return 0;}
             var app=new Mimo(false);
             try{
                 Application.ThreadException+=delegate(object sender,ThreadExceptionEventArgs e){

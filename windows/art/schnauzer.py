@@ -1,0 +1,277 @@
+"""Schnauzer rig. Poses share Mimo timing but use a dog's gait, folded ears and docked plume."""
+from math import sin,cos,pi
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
+import draw as r
+from draw import blank,oval,fill,stroke,spin,tau,S
+
+coal='#30313b'
+pepper='#50535d'
+salt='#e8dfd1'
+white='#fff9ed'
+ash='#b0adb0'
+dark='#21202a'
+pink='#ff8799'
+
+def start():
+    r.cat=blank()
+    r.d=ImageDraw.Draw(r.cat)
+
+def finish(mirror=False,air=0,letter=None):
+    im=blank()
+    r.d=ImageDraw.Draw(im)
+    oval(66,111,35-9*air,4,(22,21,31,55-int(26*air)))
+    im=im.filter(ImageFilter.GaussianBlur(S*2.4))
+    mask=r.cat.getchannel('A').resize((256,256))
+    for color,width in (('#fffefa',13),(dark,5)):
+        rim=Image.new('RGBA',im.size,color)
+        rim.putalpha(mask.filter(ImageFilter.MaxFilter(width)).resize(im.size))
+        im.alpha_composite(rim)
+    im.alpha_composite(r.cat)
+    if mirror:im=ImageOps.mirror(im)
+    r.d=ImageDraw.Draw(im)
+    if letter=='sleep':
+        for j in range(2):
+            x,y= (68+10*j,42-10*j)
+            r.typeat(128-x if mirror else x,y,'z' if not j else 'Z',12,coal,border=1)
+    elif letter=='bark':
+        x=79 if mirror else 49
+        oval(x,15,28,11,coal)
+        oval(x,15,26,9,white)
+        r.typeat(x,15,'WOOF!',11,coal)
+        oval(x,28,2,2,coal)
+    return im.resize((128,128),Image.Resampling.LANCZOS)
+
+def face(x,y,turn=.5,tilt=0,blink=False,pant=0,ear=0):
+    layer=blank()
+    r.d=ImageDraw.Draw(layer)
+    def fur(color,*pts):
+        fill(color,*[x+j*v if i%2==0 else y+v for i,v in enumerate(pts)])
+    oval(x,y-2,25,22,coal)
+    oval(x,y-4,24,20,pepper)
+    # Pepper fringe and two low, folded triangles.
+    fill(pepper,x-17,y-16,x-11,y-24,x-7,y-23,x-9,y-27,
+         x-5,y-26,x-3,y-25,x-2,y-22,x+1,y-26,x+4,y-24,x+5,y-27,
+         x+8,y-24,x+5,y-22,x+15,y-19)
+    for j in (-1,1):
+        e=ear*j
+        fur(dark,13,-18,18,-24-e,28,-21-e,31,-17-e,31,-12-e,28,-5-e,24,-5-e,20,-6,17,-12,13,-18)
+        fur('#777984',12,-17,18,-25-e,27,-21-e,30,-17-e,25,-19-e,19,-13,19,-9,17,-13,15,-16,12,-17)
+        fur(coal,14,-17,20,-22-e,25,-18-e,29,-16-e,28,-14,24,-8,21,-7)
+    x-=6*(1-turn)
+    for j in (-1,1):
+        dx=x+j*(10+turn)
+        oval(dx,y,9.4,9.5,coal)
+        # Arched tufts with pale tips, no drawn brow line.
+        fur(ash,3,-9,2,-19,15,-18,20,-9,14,-12,10,-7,5,-7)
+        fur(white,4,-9,4,-17,13,-16,18,-11,11,-13,8,-7,4,-9)
+        if blink:
+            stroke(salt,1,dx-4,y,dx-2,y-3,dx+2,y-3,dx+4,y)
+        else:
+            oval(dx,y,4.55,5.2,'#17151b')
+            oval(dx,y+1,3.7,3.75,'#754f3e')
+            oval(dx-.3,y-.7,3.45,4.05,'#141319')
+            oval(dx-1.3,y-2.1,1.7,1.7,'white')
+    # Broad two-tone whiskers and a square, tufted beard.
+    x-=2*(1-turn)
+    oval(x,y+12,18,14,'#c9baaa')
+    oval(x,y+12,16.5,13.4,salt)
+    oval(x,y+13,8.2,2+5*pant,'#452e32')
+    if pant:
+        stroke('#b45161',5.25,x,y+15,x,y+16,x,y+16,x,y+15+8*pant)
+        stroke(pink,4.55,x,y+15,x,y+16,x,y+16,x,y+15+7.6*pant)
+        stroke('#db6179',.55,x,y+15,x,y+15,x,y+16,x,y+16+3.5*pant)
+    for j in (-1,1):
+        fur(salt,0,5,10,1,23,6,22,17,21,16,20,15,19,15,
+            19,18,17,20,14,21,10,19,7,14,0,14)
+        fur(white,0,5,8,1,20,6,20,14,18,12,15,12,16,16,11,15,9,11,0,13)
+    fill('#16141b',x-6,y+6,x-6,y+2,x+6,y+2,x+6,y+6,x+6,y+12,x-6,y+12,x-6,y+6)
+    oval(x-1.8,y+4.8,2.2,.92,'#76757c')
+    r.cat.alpha_composite(spin(layer,tilt,x+8*(1-turn),y))
+    r.d=ImageDraw.Draw(r.cat)
+
+def tail(x,y,wag):
+    a=.68+.58*wag
+    dx=x+19*sin(a)
+    dy=y-19*cos(a)
+    stroke(coal,(6,7),x,y,x+4,y-6,dx,dy+4,dx,dy)
+    oval(dx,dy,7.3,7.6,pepper)
+    oval(dx-2,dy-3,4.5,3.6,'#70727b')
+
+def leg(x,y,px,py,far=False,bend=0):
+    # Rounded pale furnishings cover the lower leg.
+    mx=(x+px)*.5+bend
+    my=(y+py)*.5
+    stroke(dark if far else coal,(8.4,7.2),x,y,mx,my,mx,my,px,py)
+    stroke(ash if far else salt,(7.3,7.7),mx,my,mx,my,px,py-3,px,py)
+    oval(px-1,py,8.5,6.2,'#d4cdca' if far else white)
+    for dx in (-4,0):
+        stroke('#a49e99',.5,px+dx,py+4,px+dx,py+4,px+dx,py+3,px+dx+.6,py+2.6)
+
+def harness(x,y):
+    stroke('#242531',4,x-8,y-2,x-2,y+12,x+9,y+9,x+16,y-3)
+    stroke('#ee786a',2.75,x-8,y-2,x-2,y+12,x+9,y+9,x+16,y-3)
+    oval(x+2,y+8,3.8,4,'#b85536')
+    oval(x+2,y+7,3.1,3.1,'#ffc469')
+
+def seated(wag,lie=0):
+    # Lower the shoulders while the elbows slide forward under the beard.
+    tail(86+2*lie,87+7*lie,wag*(1-.6*lie))
+    oval(71,86+4*lie,23+4*lie,21-4*lie,coal)
+    oval(79,87+4*lie,15,17-3*lie,pepper)
+    oval(79,102,13,6-2*lie,salt)
+    stroke(pepper,(18,21),52,65+22*lie,54,82+6*lie,58,84,66,87)
+    leg(46,74+12*lie,39-12*lie,103,True)
+    oval(53,81+8*lie,12,13,ash)
+    oval(52,79+8*lie,11,12,salt)
+    leg(62,75+10*lie,60-12*lie,105)
+    harness(48,72+14*lie)
+
+def text_pose(x,y,px,py,reach,down,lean,blink,angle,wag):
+    tail(90,94,wag)
+    oval(74,95,23,20,pepper)
+    oval(81,109,13,6,salt)
+    leg(67,89,65,110)
+    harness(57,90)
+    elbow=48-21*reach-10*sin(pi*reach)
+    mid=100-(2 if down else 22)*reach
+    stroke(coal,(9,8),54,90,50,97,elbow,mid,elbow,mid)
+    stroke(salt,(7,8),elbow,mid,elbow-7,mid,px,py+6*reach,px,py)
+    face(x+3,y-9,.5,angle,blink<.4,.32*(1-reach))
+    oval(px,py,8,8,white)
+    if reach>.3:
+        from silver import pads
+        pads(px,py,min(1,(reach-.3)*2))
+
+def ball(x,y):
+    oval(x,y,10,10,'#813e30')
+    oval(x,y,9,9,'#ff8651')
+    stroke(white,1.1,x-6,y-6,x+2,y-4,x-2,y+5,x+6,y+6)
+    oval(x+4,y-4,2,1.5,'#ffd4a6')
+
+def special(row,i):
+    phase=(row-24)//2
+    if phase:
+        f=i if phase==1 else 11-i
+        if f<4:
+            if phase==1:return pose(5,11-f*3)
+            return pose(0,0) if not f else pose(7,11-2*f)
+        u=(f-3)/8
+        k=u*u*(3-2*u)
+        t=0
+    else:
+        k=1
+        t=tau*i/12
+    start()
+    seated(.85*sin(t*2)*k)
+    if row%2:
+        # Listening: one ear cocks before the head follows.
+        tilt=21*sin(t)*k
+        face(48+4*sin(t),48+5*(1-k),1,tilt,i==6 and not phase,.16+.32*max(0,cos(t)),4*k*cos(t))
+        if abs(tilt)>10:
+            r.typeat(91,29,'?',18,'#e47a3c',border=1.8)
+    else:
+        # Nose tap: the ball travels through the air and returns between taps.
+        flight=1-(1-t/pi)**2
+        y=53+9*k-12*flight
+        face(48,y,.08,3-23*flight,False)
+        ball(25-4.5*sin(pi*flight)-7*flight,99-31*k-51*flight)
+    return finish()
+
+def pose(row,i,mirror=False,length=0):
+    start()
+    t=tau*i/12
+    s,c=sin(t),cos(t)
+    air=0
+    letter=None
+    if row in (3,4,5,6,7):
+        lie=1 if row==6 else min(1,i/8) if row==5 else max(0,1-i/6) if row==7 else 0
+        seated(.58*s,lie)
+        y=51+31*lie+1.4*s
+        face(46,y,.92,4+9*lie,lie>.85 or (row==3 and i==9),(.65+.23*s)*(1-lie),s)
+        if row==6:letter='sleep'
+        if row==4:
+            for j in range(8):
+                a=j*tau/8
+                v=115+20*((j-i)%8)
+                oval(46+7*cos(a),y-15+7*sin(a),2.2,2.2,(v,v,v))
+    elif row==15 or (row==11 and i>=4):
+        oval(69,76,26,22,pepper)
+        tail(86,76,-.6)
+        leg(78,75,74,91)
+        face(48,73,.65,18,True)
+        center=64,73
+        angle=360*i/12 if row==15 else (46,104,152,180,181,155,90,26)[i-4]
+        r.cat=spin(r.cat,angle,*center)
+        if row==11:
+            for j in range(3):
+                r.typeat(40+23*j,20+5*sin(t+j),'✦',12,'#ffa42c','seguisym.ttf',1)
+    else:
+        run=row==2
+        bow=0
+        jump=0
+        land=0
+        wag=sin(2*t)
+        pant=.65+.2*s
+        if row==13:bow=.85+.12*s
+        if row==18:
+            def ease(a,b):
+                u=max(0,min(1,(i-a)/(b-a)))
+                return u*u*(3-2*u)
+            bow=ease(0,10)-ease(31,37)
+            jump=ease(31,37)-ease(45,51)
+            land=ease(43,48)-ease(48,59)
+            u=max(0,min(1,(i-32)/14))
+            air=4*u*(1-u)
+            pant*=1-bow
+        if row==12:wag=sin(3*t)
+        swipe=(0,.1,.44,.86,1,.92,.7,.46,.2,.06,0,0)[i] if row in (8,9,10) else 0
+        bob=3*cos(t*2)-5 if run else (1.4*cos(2*t) if row==1 else s if row!=18 else 0)
+        shoulder=48-4*bow-4*jump
+        sy=73+bob+19*bow-17*air+18*land
+        hip=84+2*bow+3*jump
+        hy=73+bob-5*bow-17*air+7*land
+        headY=44+bob+31*bow+28*land-11*air+6*run
+        headX=42-3*bow-3*jump
+        tail(hip+3,hy-5, wag*.82)
+        for side in (-1,1):
+            if side==1:
+                stroke(pepper,(16,16),shoulder,sy,58,sy+3,hip-8,hy+1,hip,hy)
+                oval(shoulder+3,sy-5,16,17,pepper)
+                oval(hip,hy,15,16,pepper)
+                oval(shoulder+2,sy,14,16,ash)
+                harness(shoulder-2,sy-3)
+            for rear in (True,False):
+                x,y=(hip,hy) if rear else (shoulder,sy)
+                fx=x+side*7
+                fy=102+side*2
+                if row==1:
+                    dx,lift=r.walk_foot(i/12,side,rear,length or 17)
+                    fx+=dx
+                    fy-=lift
+                if run:
+                    phase=t+side*.47+pi*rear
+                    fx+=16*sin(phase)
+                    fy+=min(0,bob)-14*max(0,cos(phase))
+                if rear:
+                    fx+=6*bow+13*jump
+                    fy-=air*24
+                else:
+                    fx-=16*bow+18*jump+11*land
+                    fy-=air*30
+                    if row==10 or (row==8 and side>0) or (row==9 and side<0):
+                        fx-=swipe*(23+side*4)
+                        fy-=swipe*(16 if row==10 else 12)
+                leg(x+side*6,y,fx,fy,side<0,-5 if rear else 1.5)
+        if row==14:
+            letter='bark'
+            headY+=15
+            pant=.12+.88*abs(s)
+        tilt=4+3*s if row!=12 else 13*s
+        face(headX,headY,.88 if row in (0,12,14) else .25,tilt,
+             row==12 or (row==0 and i==9) or (row==18 and i in (47,48)),pant,2*s)
+        if row==12:
+            r.typeat(90,30-6*s,'♥',16,'#fc6979','seguisym.ttf',1.2)
+        if swipe>.75:
+            for j in (-1,0,1):
+                stroke('#f3952d',1.5,14,95+6*j,14,95+6*j,10,95+9*j,8,95+9*j)
+    return finish(mirror,air,letter)

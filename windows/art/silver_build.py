@@ -22,30 +22,33 @@ def sheet(name,count,make):
     atlas.save(work/(name+'.png'))
     return atlas
 
-def cursors(cat):
+def cursors(cat,skin=3):
+    name,previous,target=('Silver','trio','four') if skin==3 else ('Schnauzer','four','five')
     import pointers as p
     from ears import anchor
-    p.sheets.extend([Image.open(work/'ragdoll-smooth.png'),cat])
-    data=bytes(v for row in range(16) for i in range(12) for v in anchor(row,i,3))
-    (work/'ears-four.bin').write_bytes((work/'ears-trio.bin').read_bytes()+data)
-    dest=work/'Silver'
+    p.sheets[2:]=[Image.open(work/'ragdoll-smooth.png')]
+    if skin==4:p.sheets.append(Image.open(work/'silver.png'))
+    p.sheets.append(cat)
+    data=bytes(v for row in range(16) for i in range(12) for v in anchor(row,i,skin))
+    (work/f'ears-{target}.bin').write_bytes((work/f'ears-{previous}.bin').read_bytes()+data)
+    dest=work/name
     dest.mkdir(exist_ok=True)
     files=[]
-    with zipfile.ZipFile(work/'themes-four.zip','w',zipfile.ZIP_DEFLATED) as z:
-        with zipfile.ZipFile(work/'themes-trio.zip') as old:
+    with zipfile.ZipFile(work/f'themes-{target}.zip','w',zipfile.ZIP_DEFLATED) as z:
+        with zipfile.ZipFile(work/f'themes-{previous}.zip') as old:
             for k in old.namelist():z.writestr(k,old.read(k))
         for i,role in enumerate(p.roles):
             n,rate={0:(12,12),2:(8,5),3:(8,5),14:(6,9)}.get(i,(1,0))
             frames=[]
             for j in range(n):
-                pic,x,y=p.pointer(i,3,j)
+                pic,x,y=p.pointer(i,skin,j)
                 frames.append(p.cur(pic,x,y,solid=True))
             path=dest/(role+('.ani' if rate else '.cur'))
             path.write_bytes(p.ani(frames,rate) if rate else frames[0])
             files.append((path,x,y))
-            z.write(path,'Silver/'+path.name)
+            z.write(path,name+'/'+path.name)
     p.check(files)
-    frame(cat,36).save(work/'silver.ico',sizes=[(s,s) for s in (16,24,32,48,64,128)],bitmap_format='bmp')
+    frame(cat,36).save(work/(name.lower()+'.ico'),sizes=[(s,s) for s in (16,24,32,48,64,128)],bitmap_format='bmp')
 
 def review():
     page=Image.new('RGB',(768,5*128),'#eef0f4')

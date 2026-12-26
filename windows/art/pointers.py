@@ -57,7 +57,7 @@ def pointer(ix,g,f,live=False):
         r={3:4,14:8}.get(ix,0)
         if ix==14:f=[0,1,2,2,1,0][f]
         p=spr(g,r,f)
-        x,y=ear(p,4 if g==3 else 17)
+        x,y=ear(p,4 if g>=3 else 17)
         sc=1.02 if ix in (0,3) else .94
         if ix==14:sc=.87
         hx,hy=(18,7) if ix!=14 else (28,7)
