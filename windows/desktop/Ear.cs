@@ -34,9 +34,18 @@ sealed class Ear:IDisposable {
     readonly IntPtr[] saved=new IntPtr[roles.Length];
     readonly bool[] changed=new bool[roles.Length];
     public bool Partial{get;private set;}
-    public static bool Precise(IntPtr h){
-        foreach(int j in new[]{4,6,8,9,10,11,12,13})if(h==LoadCursor(IntPtr.Zero,roles[j]))return true;
-        return false;
+    static bool Matches(IntPtr h,int slot){
+        return h!=IntPtr.Zero&&h==LoadCursor(IntPtr.Zero,roles[slot]);
+    }
+    // Called for non-arrow, non-busy cursors. A resize border can last a
+    // single frame. Leave the OS cursor alone and keep the cat on its path.
+    public static bool YieldToTool(IntPtr h,int mode){
+        if(mode==3)return Matches(h,4)||Matches(h,6)||Matches(h,13); // crosshair, pen, up arrow
+        if(mode==2)return false;
+        if(mode<2){
+            for(int slot=8;slot<=12;slot++)if(Matches(h,slot))return false; // resize or move
+        }
+        return true;
     }
     static readonly Dictionary<string,byte[]> assets=Extract();
     static Dictionary<string,byte[]> Extract(){
@@ -207,6 +216,15 @@ sealed class Ear:IDisposable {
         return new Point((int)((x+.5)*n/128),(int)((ears[i+1]+.5)*n/128));
     }
     public static void Check(){
+        foreach(int id in new[]{32644,32645,32642,32643,32646}){
+            IntPtr cursor=LoadCursor(IntPtr.Zero,id);
+            for(int mode=0;mode<4;mode++)
+                if(cursor==IntPtr.Zero||YieldToTool(cursor,mode))
+                    throw new InvalidOperationException("Hidden on window edge: "+id+" mode "+mode);
+        }
+        if(!YieldToTool(LoadCursor(IntPtr.Zero,32515),3)||!YieldToTool(LoadCursor(IntPtr.Zero,32516),3)
+            ||YieldToTool(Beam,3)||YieldToTool(Hand,3)||!YieldToTool(Beam,0)||!YieldToTool(Hand,1))
+            throw new InvalidOperationException("Tool cursor visibility");
         byte[] offsets=new byte[34];
         using(var xy=Assembly.GetExecutingAssembly().GetManifestResourceStream("Live-xy.bin")){
             if(xy.Read(offsets,0,34)!=34)throw new InvalidDataException();

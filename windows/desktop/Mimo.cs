@@ -444,13 +444,9 @@ class Mimo:Form{
         }
         bool textMode=mode==3&&text;
         if(!textMode)textPaw.Reset();
-        if(mode==3&&!normal&&!text&&!link&&!busy&&Ear.Precise(ci.cursor)){
+        if(!normal&&!busy&&Ear.YieldToTool(ci.cursor,mode)){
             if(!hidden){Hide();hidden=true;}
             rest.Reset(now);dragging=false;timer.Interval=16;return;
-        }
-        if(mode<2&&!normal&&!busy){
-            rest.Reset(now);
-            if(!hidden){Hide();hidden=true;}timer.Interval=16;return;
         }
         Point q=ci.pos;
         if(q!=prev&&!pulse.Active)pulse.Start();
@@ -504,7 +500,9 @@ class Mimo:Form{
         Point at=followAt;
         int r=motion.row;
         bool flip=trail.Flip;
-        if(mode<2&&normal){
+        // Fused modes keep their ear anchor through a resize; switching to
+        // the trailing position for just one frame would make the cat jump.
+        if(mode<2&&!busy){
             flip=motion.faceRight;
             // Keep the selected tip on the exact physical click pixel. Face inward near a screen edge.
             if(q.X>bounds.Right-n*3/4)flip=true;
