@@ -1,0 +1,8 @@
+{
+  "name": "露馅了",
+  "exit": "溜走了",
+  "order": 40,
+  "kind": "prank",
+  "loop_ms": 160,
+  "cover_ms": 2630
+}

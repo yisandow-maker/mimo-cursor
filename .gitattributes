@@ -3,3 +3,8 @@
 *.gif binary
 *.icns binary
 *.cape binary
+
+*.cur binary
+*.ani binary
+*.bin binary
+*.ico binary

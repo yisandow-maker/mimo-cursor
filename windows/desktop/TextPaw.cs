@@ -17,7 +17,7 @@ sealed class TextPaw {
         start=t;doubleTap=two;
         next=t+Length+(two?5300:3650);
     }
-    public bool Update(long t,Point p,Rectangle screen,int n,int edge,bool held,bool calm,bool left=false,bool above=false){
+    public bool Update(long t,Point p,Rectangle screen,int n,int edge,bool held,bool calm,bool left=false,bool above=false,int clearance=95){
         bool enter=!active||t-previous>250;
         previous=t;
         if(enter){
@@ -53,7 +53,7 @@ sealed class TextPaw {
         else if(enter||(above?spareY:bottom)>=roomY+n/4)Above=above;
         int x=p.X+Round(edge*(LeftSide?-3.0:5.0)/32);
         // For a large cat on a small cursor let the toes, not the pad center, meet the tip.
-        int y=p.Y+(Above?-1:1)*Math.Max(Round(edge*10.0/32),Round(n*.095));
+        int y=p.Y+(Above?-1:1)*Math.Max(Round(edge*10.0/32),Round(n*clearance/1000.0));
         At=new Point(x-Round(n*(LeftSide?111.0:17.0)/128),y-Round(n*(Above?100.0:44.0)/128));
         if(Above)Frame+=120;
         return true;

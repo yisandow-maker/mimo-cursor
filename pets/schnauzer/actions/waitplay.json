@@ -1,0 +1,8 @@
+{
+  "name": "叼兔等你玩",
+  "exit": "放下小兔",
+  "order": 50,
+  "kind": "idle",
+  "loop_ms": 160,
+  "cover_ms": 1104
+}

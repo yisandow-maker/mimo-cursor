@@ -1,0 +1,8 @@
+{
+  "name": "踩奶",
+  "exit": "松开软垫",
+  "order": 50,
+  "kind": "idle",
+  "loop_ms": 160,
+  "cover_ms": 1104
+}

@@ -1,0 +1,8 @@
+{
+  "name": "枕着书睡觉",
+  "exit": "抬起脑袋",
+  "order": 10,
+  "kind": "idle",
+  "loop_ms": 160,
+  "cover_ms": 1350
+}

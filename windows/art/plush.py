@@ -1,7 +1,7 @@
 """One jointed cream rabbit for the pointer, draggable toy and Schnauzer poses."""
 from PIL import Image,ImageDraw
 
-def bunny(size,angle=0,flop=0,small=False):
+def bunny(size,angle=0,flop=0,small=False,bitten=False):
     # Rotate about the blue scarf. Ears and feet lag behind the bite.
     k=6
     im=Image.new('RGBA',(80*k,80*k))
@@ -27,6 +27,9 @@ def bunny(size,angle=0,flop=0,small=False):
     for j in [-1,1]:
         x=9*j+4*flop
         y=-31+2*j*flop
+        if bitten:
+            # Tension squeezes both ears together at the jaw. The feet can still swing.
+            x,y=2.7*j,-35
         limb(j*5,-19,x,y,5.4,cream)
         if not small:
             d.line((point(j*5,-19),point(x,y)),fill=pink,width=3*k)

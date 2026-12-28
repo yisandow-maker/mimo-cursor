@@ -9,10 +9,8 @@ cream='#fff4df'
 orange='#ff7746'
 
 def portrait():
-    import schnauzer as dog
-    dog.start()
-    dog.face(64,64,1,0,False,.69)
-    return dog.finish().crop((27,27,101,101))
+    from pathlib import Path
+    return Image.open(Path(__file__).with_name('tool-badge.png')).convert('RGBA')
 
 def render(role,frame,head):
     b=Image.new('RGBA',(32*K,32*K))

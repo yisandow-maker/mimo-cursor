@@ -40,11 +40,13 @@ def make(role,t):
         dot(ink,x,y,2.4);dot(gold,x,y,1.25)
         dot(ink,5.5,5.5,4);dot(gold,5.5,5.5,2.7);dot('#fff4ce',4.6,4.4,.8)
     elif role==1:
-        # Slim I-beam, open centerline, two tiny ear points and gold tail.
+        # Keep the text insertion point clear below a small golden paw.
         line(ink,1.9,16.5,8,16.5,26)
         line(ink,1.9,12.3,25.8,15,25.8,17.5,25.8,20.2,25.8)
-        shape(ink,11,3,11,1,13,3,15,4.5,16,4,17,4,18,4.5,20,3,22,1,22,3,22,8,21.8,9.5,16.5,9.5,11,9.5,11,8,11,3)
-        dot(gold,14.4,6.9,1.1);dot(gold,18.6,6.9,1.1)
+        line(ink,1.9,12.3,8,15,8,17.5,8,20.2,8)
+        for x,y in [(12.3,4.8),(15,2.6),(18,2.6),(20.7,4.8)]:
+            dot(ink,x,y,1.45);dot(gold,x,y,.89)
+        dot(ink,16.5,6.5,2.9);dot(warm,16.5,6.5,1.95)
         line(ink,2.1,16.5,26,19,27,21.5,31,24,26.5)
         dot(gold,23.5,27,1.12)
     else:

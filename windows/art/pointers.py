@@ -7,7 +7,7 @@ from draw import work,out,base
 from struct import pack
 roles='Arrow Help AppStarting Wait Crosshair IBeam NWPen No SizeNS SizeWE SizeNWSE SizeNESW SizeAll UpArrow Hand Pin Person'.split()
 labels='正常选择 帮助选择 后台工作 忙 精确选择 文本选择 手写 不可用 垂直调整 水平调整 对角调整1 对角调整2 移动 候选 链接选择 位置选择 人员选择'.split()
-sheets=[Image.open(work/n).convert('RGBA') for n in ('ink.png','ginger.png')]
+sheets=[]
 def spr(g,r,f):
     return sheets[g].crop((f*128,r*128,f*128+128,r*128+128))
 def resize(im,n):return im.resize((n,n),Image.Resampling.LANCZOS)
@@ -41,26 +41,23 @@ def pointer(ix,g,f,live=False,portrait=None):
         if portrait is not None:
             im.alpha_composite(resize(portrait,r*2),(x-r,y-r))
             return
-        if g>=2:
+        if g:
             m=spr(g,3,0).crop((12,24,77,89))
-            im.alpha_composite(resize(m,r*2),(x-r,y-r))
-            return
-        m=Image.new('RGBA',(64,64))
-        k=ImageDraw.Draw(m)
-        p=[(6,32),(5,4),(22,17),(41,17),(58,4),(57,35)]
-        for b,c in [(4,white),(0,'#f59842' if g else '#0c0b11')]:
-            k.polygon(p,c);k.line(p,c,2*b+1,joint='curve')
-            k.ellipse((6-b,15-b,57+b,56+b),fill=c)
-            if b:p=[(6,32),(5,4),(22,17),(41,17),(58,4),(57,35)]
-        for q in [21,42]:
-            k.ellipse((q-7,28,q+7,42),fill=white if g else gold)
-            k.ellipse((q-4,31,q+4,39),fill=ink)
+        else:
+            # Shared wand tools carry a paw badge independent of the roster.
+            m=Image.new('RGBA',(64,64))
+            k=ImageDraw.Draw(m)
+            k.ellipse((0,0,63,63),white)
+            k.ellipse((4,4,59,59),ink)
+            for u,v in ((15,27),(26,18),(38,18),(49,27)):
+                k.ellipse((u-4,v-5,u+4,v+5),gold)
+            k.ellipse((19,29,45,49),'#ff9477')
         im.alpha_composite(resize(m,r*2),(x-r,y-r))
     if ix in (0,1,2,3,7,14,15,16):
         r={3:4,14:8}.get(ix,0)
         if ix==14:f=[0,1,2,2,1,0][f]
         p=spr(g,r,f)
-        x,y=ear(p,4 if g>=3 else 17)
+        x,y=ear(p,4 if g==1 or g>=3 else 17)
         sc=1.02 if ix in (0,3) else .94
         if ix==14:sc=.87
         hx,hy=(18,7) if ix!=14 else (28,7)
@@ -171,29 +168,3 @@ def check(files):
             gdi.DeleteObject(info.mask);gdi.DeleteObject(info.color);user.DestroyCursor(h)
     print('Windows LoadImageW + GetIconInfo passed',len(log),'cursor sizes')
     (base/'_control'/('wand.txt' if len(files)==1 else 'ragdoll-cursors.txt' if files[0][0].parent.name=='Ragdoll' else 'cursors.txt')).write_text('\n'.join(map(str,log)),encoding='utf-8')
-if __name__=='__main__':
-    ico=pointer(0,0,1)[0]
-    ico.save(work/'mimo.ico',sizes=[(s,s) for s in (16,24,32,48,64,128)],bitmap_format='bmp')
-    grid=Image.new('RGB',(9*114,4*118),'#edebea')
-    files=[]
-    with zipfile.ZipFile(work/'themes.zip','w',zipfile.ZIP_DEFLATED) as zip:
-        for g in range(2):
-            folder='Ginger' if g else 'Ink'
-            (work/folder).mkdir(exist_ok=True)
-            for ix,role in enumerate(roles):
-                frames,rate={0:(12,12),2:(8,5),3:(8,5),14:(6,9)}.get(ix,(1,0))
-                blobs=[]
-                for f in range(frames):
-                    im,x,y=pointer(ix,g,f)
-                    if not f:
-                        pic=resize(im,85)
-                        at=((ix%9)*114+14,(g*2+ix//9)*118)
-                        grid.paste(pic,at,pic)
-                        ImageDraw.Draw(grid).text((at[0]+40,at[1]+95),role,anchor='mm',fill='#161419',font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',14))
-                    blobs.append(cur(im,x,y))
-                file=work/folder/(role+('.ani' if rate else '.cur'))
-                file.write_bytes(ani(blobs,rate) if rate else blobs[0])
-                zip.write(file,folder+'/'+file.name)
-                files.append((file,x,y))
-    grid.save(work/'roles.png')
-    check(files)

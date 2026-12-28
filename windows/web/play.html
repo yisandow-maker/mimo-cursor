@@ -3,11 +3,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#171614;background:#e7e5e1;font:15px "Microsoft YaHei UI","PingFang SC",sans-serif;display:grid;min-height:100svh;place-items:center;padding:3vw}
 main{position:relative;width:min(1160px,100%);background:#f7f6f3;box-shadow:0 6px 30px #281e0b0b;border-radius:32px;padding:24px 32px;overflow:hidden}
-header,nav,.bar,.switch,button,.brand{display:flex;align-items:center}header,.bar{justify-content:space-between;flex-wrap:wrap;gap:12px}.brand{font:800 27px "Segoe UI",sans-serif;letter-spacing:-1px;gap:9px}.brand svg{width:38px;height:38px}
+header,nav,.bar,.switch,button,.brand{display:flex;align-items:center}header,.bar{justify-content:space-between;flex-wrap:wrap;gap:12px}.brand{font:800 27px "Segoe UI",sans-serif;letter-spacing:-1px;gap:9px}.brand img{width:38px;height:38px}
 nav,.switch{border-radius:25px;padding:4px;background:#eae9e6;gap:2px}
 button{font:inherit;font-size:14px;background:transparent;cursor:pointer;justify-content:center;border:none;border-radius:22px;color:inherit;padding:9px 19px;white-space:nowrap;gap:8px}
 button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1px 4px #211c1011;font-weight:600}
-.switch i{display:block;width:14px;height:14px;border-radius:100%;background:#17161b}.switch button:nth-child(2) i{background:#f49a41}.switch button:nth-child(4) i{background:linear-gradient(135deg,#fff 12%,#dce0e7 55%,#858999);border:1px solid #848694}.switch button:nth-child(3) i{background:linear-gradient(130deg,#66534e 30%,#e3ccaf 31% 60%,white 61%);border:1px solid #a58d7c}
+.switch img{width:20px;height:20px;object-fit:contain}
 #field{height:clamp(310px,49vh,590px);position:relative;touch-action:none;user-select:none;cursor:none}
 #field *{cursor:none}.file{position:absolute;text-align:center;font:14px "Segoe UI",sans-serif}.file svg{display:block;width:52px;margin:0 auto 5px;filter:drop-shadow(0 2px 2px #0001)}
 #yarn{position:absolute;left:24%;top:51%;width:76px;filter:drop-shadow(2px 4px 2px #0002);transform:translate(-50%,-45%)}#kitty{width:128px;position:absolute;top:0;left:0;pointer-events:none;z-index:2}#tip{position:absolute;width:8px;height:8px;background:#ffbc28;box-shadow:0 0 0 1.5px #1d1b20,0 0 0 3px white;border-radius:50%;transform:translate(-50%,-50%);display:none;pointer-events:none;z-index:3}
@@ -28,16 +28,15 @@ button.on,nav button:hover,.switch button:hover{background:white;box-shadow:0 1p
 #probe{padding-bottom:30px}
 .switch{max-width:100%;flex-wrap:wrap;justify-content:center}
 .switch button{padding:9px 11px}
-.switch button:nth-child(5) i{background:linear-gradient(150deg,#454651 57%,#fff9ed 58% 77%,#ef8377 78%)}
-@media(max-width:560px){.switch button{padding:7px;font-size:12px;gap:3px}.switch i{width:10px;height:10px}}
+@media(max-width:560px){.switch button{padding:7px;font-size:12px;gap:3px}.switch img{width:16px;height:16px}}
 body.dog #field{cursor:url("data:image/png;base64,@TOYTIP@") 5 5,auto}
 body.dog #probe input{cursor:url("data:image/png;base64,@BONE@") 16 16,text}
 body.dog .catOnly,body:not(.dog) .dogOnly,body.dog #catalog .catOnly,body:not(.dog) #catalog .dogOnly{display:none}
 </style>
 <main><header>
-<div class="brand"><svg viewBox="0 0 46 46"><path d="M32 34 Q43 47 44 35" fill="none" stroke="#101017" stroke-width="5" stroke-linecap="round"/><path fill="#101017" d="M4 25 2 6Q2 1 6 4L19 15H26L36 8Q39 6 39 10L38 29Q37 39 21 39Q5 39 4 25"/><g fill="none" stroke="#f7cb73" stroke-width="2.5"><circle cx="14" cy="26" r="4.3"/><circle cx="27" cy="26" r="4.3"/></g></svg>Mimo</div>
+<div class="brand"><img src="data:image/png;base64,@AVATAR@" alt="">Mimo</div>
 <nav><button class="on">游乐场</button><button>动作图鉴</button><button>使用说明</button><button>指针图鉴</button></nav>
-<div class="switch"><button><i></i>黑猫</button><button><i></i>橘猫</button><button><i></i>布偶</button><button><i></i>银渐层</button><button class="on"><i></i>雪纳瑞</button></div></header>
+<div class="switch">@BUTTONS@</div></header>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="page" viewBox="0 0 54 70"><path d="M2 2H35L52 19V68H2Z" fill="white" stroke="#cccac7"/><path d="M35 2V19H52" fill="#f1f0ee" stroke="#cccac7"/><path d="M10 27H44 M10 33H44 M10 39H44 M10 45H32" stroke="#c8c6c3" stroke-width="1.6"/><text x="27" y="61" fill="#888" font-size="10" text-anchor="middle">TXT</text></symbol></defs></svg>
 <div id="field">
 <div class="file" style="left:10%;top:16%"><svg viewBox="0 0 54 70"><use href="#page"/></svg><span class="catOnly">meow.txt</span><span class="dogOnly">woof.txt</span></div>
@@ -54,29 +53,41 @@ body.dog .catOnly,body:not(.dog) .dogOnly,body.dog #catalog .catOnly,body:not(.d
 <div id="grid"></div>
 <section id="catalog" hidden>
 <div id="probe"><input value="停一停，等伙伴来扒拉" aria-label="文本选择测试"><button id="paw">链接选择</button><button id="loading">后台工作</button><button id="waiting">忙</button></div>
-<img class="dogOnly" src="data:image/gif;base64,@FETCHGALLERY@" alt="雪纳瑞公仔指针的 17 种状态">
+<img class="dogOnly" src="data:image/gif;base64,@FETCHGALLERY@" alt="公仔指针的 17 种状态">
 <img class="catOnly" src="data:image/gif;base64,@GALLERY@" alt="17 种系统指针的实际动画与用途">
 </section>
 <section id="guide" hidden>
-<h2>雪纳瑞的小把戏</h2><p>上下滚动滚轮，看它向左、向右追尾巴。静止约 12 秒，它会把小兔扒进窝里，抱着睡觉。静止满 30 秒后，「叼公仔邀你抢」和「歪头听声」各有 40% 的机会出现，剩下 20% 继续睡。也可以在动作图鉴里点播。听声是动画，不使用麦克风。</p>
-<h2>银渐层的两个小把戏</h2><p>打开「动作图鉴」看看「猫碗举爪」和「舔鸡腿」。银渐层静止满 30 秒会随机挑一个动作，各有 40% 的机会，剩下 20% 继续睡。动一下鼠标就能唤醒它。</p>
+@PETHELP@
 <h2>扭屁股扑击</h2><p>在试玩区里快速划过一段距离再停住。伙伴会压低身子，扭两下屁股，蹬腿扑向玩具。两次自动扑击至少间隔 8 秒，也可以在动作图鉴直接看。</p>
 <h2>在这里试一试</h2><p>移动越快，伙伴跑得越快。公仔用左上角的箭头点击，逗猫棒用金色圆珠点击，可以勾选「只显示指针」。轻晃鼠标会冒出爱心，用力晃几下会摔倒。拖一拖公仔或毛线球，或点两张纸看看。停下 13 秒，伙伴会睡着。音量按钮只演示叫声动画。</p>
-<h2>在桌面上跟随</h2><p>移动时伙伴会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>布偶静止 30 秒后，有 40% 的概率钻纸箱、40% 的概率摊开晒肚皮，另有 20% 继续休息。移动鼠标即可唤醒。可在桌面版托盘的「试试动作」中点播。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到伙伴伸爪试探。雪纳瑞配公仔，四只猫配逗猫棒，右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的伙伴图标换伙伴，右键可调大小、暂停或退出。桌面版不会在桌面放置玩具和文档。</p>
-<h2>直接用伙伴当系统指针</h2><p>右键托盘图标，选择「添加七套系统指针…」并确认。在鼠标属性的「指针」页中选择 Mimo - Plush（公仔）、Mimo - Wand、Mimo - Ink、Mimo - Ginger、Mimo - Ragdoll 2、Mimo - Silver 或 Mimo - Schnauzer，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，五只伙伴的方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
+<h2>在 Windows 桌面上</h2><p>想专心工作时，双击托盘头像，在图鉴中选「自由闲逛」。宠物会在桌面上绕开鼠标散步，偶尔会主动寻找物件，走过去轻拍或扑上去。选「跟随鼠标」即可回来。闲逛时把逗猫棒或小兔公仔移到伙伴身边，它有时会跑开再回头看，有时会追上来扑一下。右键托盘头像，选「追扑鼠标概率」可以单独调整当前伙伴的反应。网页试玩仅演示跟随。</p><p>移动时伙伴会落在后面，停下后再沿原路追上来。右键托盘图标，在「跟随距离」里选近一些、适中或远一些。</p><p>静止 30 秒后，有待机动作的伙伴会随机展示其中一个，也有 20% 的机会继续休息。移动鼠标即可唤醒。专属彩蛋仅在手动点播时出现。</p><p>双击 Mimo-Ragdoll-v@VERSION@.exe 即可。移到文本指针上会看到伙伴伸爪试探。右键托盘图标可以勾选「减少动作」。右键托盘图标，在「指针显示」中可以改用金色定位点或保留原箭头。双击任务栏通知区的头像打开图鉴，右键打开菜单。重启时会恢复上次选择的伙伴。桌面版不会在桌面放置玩具和文档。</p>
+<h2>直接用伙伴当系统指针</h2><p>右键托盘图标，选择「添加系统指针…」并确认。在鼠标属性的「指针」页中选择 @SCHEMES@，再点「应用」。可以退出 Mimo。逗猫棒点左上角的金色圆珠，宠物方案点耳尖。要恢复时，选回原来的方案并应用即可。</p>
 </section></main>
 <canvas hidden id="pat" width="128" height="128"></canvas>
 <script>
 const $=s=>document.querySelector(s), field=$('#field'),cat=$('#kitty'),ball=$('#yarn'),tip=$('#tip'),grid=$('#grid'),statusEl=$('#status');
-const sheets=['@INK@','@GINGER@','@RAG@','@SILVER@','@DOG@'].map(b=>{let im=new Image;im.src='data:image/png;base64,'+b;return im});
-const names=['待机','走路','奔跑','坐下','加载','趴下','睡觉','醒来','左爪','右爪','双爪','转圈摔倒','呼噜转身','伸懒腰','喵一声','打滚','钻纸箱','摊开晒肚皮'],ms=[192,66,40,170,78,83,165,53,37,37,39,75,90,96,95,42,160,160], demo=[1,8,9,10,13,4,15,14,12,11,6,0],captions=['移动','左键','右键','中键','拖动毛线球','加载','滚轮','音量','轻轻摇晃','用力摇晃','休息','换成橘猫'];
-let skin=4,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
+const pets=@CATALOG@;
+function pictures(data){return data.map(src=>{if(!src)return null;const img=new Image;img.src='data:image/png;base64,'+src;return img})}
+const sheets=pictures(@BODY@), extras=pictures(@EXTRA@);
+const ms=[192,66,40,170,78,83,165,53,37,37,39,75,90,96,95,42,160,160], demo=[1,8,9,10,13,4,15,14,12,11,6,0],captions=['移动','左键','右键','中键','拖动毛线球','加载','滚轮','音量','轻轻摇晃','用力摇晃','休息','换伙伴'];
+let skin=@DEFAULT@,tab=0,buttons=[],row=0,start=0,until=0,last=performance.now(),moved=-1000,fast=false,flip=false,drag=false,inside=false,reverse=false,x=.51,y=.47,dir=0,turns=0,turnAt=0,peak=0,shake=0,auto=true;
 // Replay the same bounded, distance-indexed cursor history as Trail.cs.
 const signs=new Image;signs.src='data:image/png;base64,@FACING@';
-const tug=new Image;tug.src='data:image/png;base64,@TUG@';
-const chase=new Image;chase.src='data:image/png;base64,@TURN@';
+const tug=pictures(@TUG@);
+const slide=pictures(@SLIDE@);
+let pullRight=false,pullX=0;
+function slideFrame(ms,loop){
+ let t=Math.max(0,ms);
+ if(loop){t%=2600;if(t>=2316)t=2599-t}
+ return t<300?Math.floor(t/25):12+Math.floor((t-300)/42)%24;
+}
+const chase=pictures(@TURN@);
 const leaps=new Image;leaps.src='data:image/png;base64,@POUNCE@';
-names.push('扭屁股扑击');ms.push(80);
+ms.push(80);
+const speedOf=id=>id<19?ms[id]:pets[skin].times[id];
+function restRow(id,phase){
+ return id<19?id+8+phase:78+(id-19)*3+(phase===2?0:phase===4?2:1);
+}
 function follower(){
  const samples=[];
  let started=-1,ready=0,fastAt=-1000,burst=0,hits=0,spring=0,landing=0,aimX=0,aimY=0;
@@ -251,38 +262,36 @@ function follower(){
 let path=follower(),textPath=follower();
 function paint(el,r,f,g=skin,mirror=false){
  const letter=mirror&&(r===6||r===14);
- const im=r>=71?tug:r>=67?chase:r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
+ const im=r>=78?extras[g]:r>=75?slide[g]:r>=71?tug[g]:r>=67?chase[g]:r>=62?leaps:letter||r>=50?signs:sheets[g],key=[r,f,g,mirror].join('/');if(!im.naturalWidth||el.key===key)return;
  if(letter){r=g*2+(r===14?1:0);mirror=false}
+ else if(r>=78)r-=78;
+ else if(r>=75)r-=75;
  else if(r>=71)r-=71;
  else if(r>=67)r-=67;
  else if(r>=62)r=g*5+r-62;
- else if(r>=50)r=10+g*12+r-50;
+ else if(r>=50)r=pets.length*2+g*12+r-50;
  let ctx=el.getContext('2d');ctx.clearRect(0,0,128,128);ctx.save();if(mirror){ctx.translate(128,0);ctx.scale(-1,1)}ctx.drawImage(im,128*f,128*r,128,128,0,0,128,128);ctx.restore();el.key=key;
 }
 function playTug(el,elapsed,mirror=false){
  const k=Math.floor(Math.max(0,elapsed)/40)%48;
- paint(el,71+Math.floor(k/12),k%12,4,mirror);
+ paint(el,71+Math.floor(k/12),k%12,skin,mirror);
 }
-function actionName(r){
- if(skin===4)return ({5:'扒公仔进窝',6:'抱公仔睡觉',12:'开心摇尾',14:'汪一声',15:'追尾巴',16:'叼公仔邀你抢',17:'歪头听声'})[r]||names[r];
- if(skin===3&&(r===16||r===17))return r===16?'猫碗举爪':'舔鸡腿';
- return names[r];
-}
+function actionName(r){return pets[skin].labels[r]}
 function choose(r,now){row=r;start=now;statusEl.textContent=actionName(r)}
 let picked=false,leaving=-1,skip=0;
-const cycle=r=>r===15&&skin===4?768:ms[r]*12;
+const cycle=r=>r===15&&pets[skin].chase?768:speedOf(r)*12;
 function play(r,duration){picked=false;leaving=-1;last=performance.now();choose(r,last);until=last+(duration||cycle(r))}
-function color(g){skin=g;document.querySelectorAll('.switch button').forEach((b,i)=>b.classList.toggle('on',i===skin));build();play(12)}
+function color(g){drag=false;pullRight=false;ball.style.visibility='';field.style.cursor='';field.step=-1;skin=g;document.querySelectorAll('.switch button').forEach((b,i)=>b.classList.toggle('on',i===skin));build();play(12)}
 function build(){
- $('body').classList.toggle('dog',skin===4);
+ $('body').classList.toggle('dog',pets[skin].plush);
  field.style.cursor='';field.step=-1;
  field.hidden=tab!==0;$('.bar').hidden=tab!==0;grid.hidden=tab>=2;$('#guide').hidden=tab!==2;$('#catalog').hidden=tab!==3;
  grid.classList.toggle('all',tab===1);grid.replaceChildren();buttons=[];
- (tab===1?names.slice(0,skin>=2?18:16).map((_,i)=>i).concat(18):demo).forEach((r,i)=>{
+ (tab===1?pets[skin].gallery.slice().sort((a,b)=>a-b):demo).forEach((r,i)=>{
  let b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span');cv.width=cv.height=128;
- label.textContent=tab===1?actionName(r):i===11?['换成橘猫','换成布偶','换成银渐层','换成雪纳瑞','换成黑猫'][skin]:skin===4&&r===13?"拖动公仔":skin===4&&r===15?"滚轮追尾巴":captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
+ label.textContent=tab===1?actionName(r):i===11?'换成'+pets[(skin+1)%pets.length].name:pets[skin].tug&&r===13?"拖动公仔":pets[skin].chase&&r===15?"滚轮追尾巴":captions[i];b.append(cv,label);grid.append(b);let item={r,b,cv,t:-1};buttons.push(item);
  b.onclick=()=>{if(tab===1){item.t=performance.now();return}if(i===11)return color((skin+1)%sheets.length);reverse=false;play(r,r===6?3400:0)};
- b.onmouseenter=()=>{item.t=performance.now()};
+ b.onmouseenter=()=>{if(!pets[skin].manual.includes(r))item.t=performance.now()};
  });
 }
 document.querySelectorAll('nav button').forEach((b,i,list)=>b.onclick=()=>{tab=i;list.forEach(btn=>btn.classList.toggle('on',btn===b));build();if(!tab){inside=false;path=follower();x=.51;y=.47;auto=true;play(0)}});
@@ -291,8 +300,14 @@ function pointer(e){
  const box=field.getBoundingClientRect(),now=performance.now(),X=e.clientX-box.left,Y=e.clientY-box.top,dx=X-x*box.width,dy=Y-y*box.height,dt=Math.max(4,now-moved);
  if(auto||!inside)path=follower();
  x=Math.min(1,Math.max(0,X/box.width));y=Math.min(1,Math.max(0,Y/box.height));tip.style.left=x*100+'%';tip.style.top=y*100+'%';tip.style.display='block';
- if(drag){ball.style.left=Math.min(box.width-42,Math.max(42,X))+'px';ball.style.top=Math.min(box.height-54,Math.max(46,Y))+'px';play(13,420)}
- else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=skin===4?(row===16?'放下公仔':'竖起耳朵'):skin===3?(row===16?'跳出猫碗':'放下后腿'):(row===16?'爬出纸箱':'翻身起来')}
+ if(drag){
+   ball.style.left=Math.min(box.width-42,Math.max(42,X))+'px';ball.style.top=Math.min(box.height-54,Math.max(46,Y))+'px';
+   if(pets[skin].tug){
+     if(Math.abs(X-pullX)>=14)pullRight=X>pullX;
+     pullX=pullRight?Math.max(pullX,X):Math.min(pullX,X);
+   }else play(13,420);
+ }
+ else if(row>=16&&leaving<0){leaving=now;skip=Math.max(0,11-Math.floor((now-start)/52));statusEl.textContent=pets[skin].exits[row]}
  else if(row===6||row===5)play(7);
  picked=false;
  if(inside&&Math.abs(dx)>2){let sign=Math.sign(dx);
@@ -303,18 +318,22 @@ function pointer(e){
 }
 field.onpointermove=pointer;field.onpointerleave=()=>{inside=false;tip.style.display='none'};
 field.onpointerdown=e=>{e.preventDefault();pointer(e);field.setPointerCapture(e.pointerId);
- if(ball.contains(e.target)){drag=true;play(13);return}
+ if(ball.contains(e.target)){drag=true;pullRight=flip;pullX=x*field.clientWidth;play(13);return}
  let file=e.target.closest('.file');if(file)return play(file===field.querySelector('.file')?14:6);
  play([8,10,9][e.button]||8)};
-field.onlostpointercapture=field.onpointercancel=()=>{drag=false};
-field.onpointerup=e=>{drag=false;if(e.pointerType==='touch')tip.style.display='none'};
+function release(){
+ if(drag&&pets[skin].tug){ball.style.visibility='';field.style.cursor='';field.step=-1;play(0,1)}
+ drag=false;
+}
+field.onlostpointercapture=field.onpointercancel=release;
+field.onpointerup=e=>{release();if(e.pointerType==='touch')tip.style.display='none'};
 field.oncontextmenu=field.onauxclick=e=>e.preventDefault();
 field.addEventListener('wheel',e=>{
- if(e.ctrlKey||!e.deltaY)return;
+ if(e.ctrlKey||!e.deltaY||drag)return;
  e.preventDefault();
- const now=performance.now(),right=skin===4?e.deltaY>0:e.deltaY<0;
+ const now=performance.now(),right=pets[skin].chase?e.deltaY>0:e.deltaY<0;
  if(row!==15||now>=until)play(15);
- else if(skin===4){
+ else if(pets[skin].chase){
    if(reverse!==right)start=now-(800-(now-start)%768)%768;
    until=start+(Math.floor((now-start+100)/768)+1)*768;
    last=now;
@@ -325,12 +344,12 @@ const fetchFrames=/*FETCH_FRAMES*/[];
 const lives=/*LIVE_FRAMES*/[];
 function playCursor(el,sequence,hot,now,period){
  const i=Math.floor(now/period)%24;
- const bank=skin===4?fetchFrames:lives;
+ const bank=pets[skin].plush?fetchFrames:lives;
  if(el.step===i&&el.bank===bank)return;
  el.bank=bank;
  el.step=i;el.style.cursor='url("data:image/png;base64,'+bank[sequence][i]+'") '+hot+',auto';
 }
-const fieldText=$('#probe input'),pat=$('#pat'),patSheets=['@PAW0@','@PAW1@','@PAW2@','@PAW3@','@PAW4@'].map(s=>{let im=new Image;im.src='data:image/png;base64,'+s;return im});
+const fieldText=$('#probe input'),pat=$('#pat'),patSheets=pictures(@PAW@);
 let inText=false,heldAt=null,patTime=0,patX=0,patY=0,clickPat=false,tracked=false;
 function positionPaw(e){
 
@@ -374,58 +393,77 @@ function tick(now){
  if(!tab){
  let idle=now-last;
  if(leaving>=0 && skip+Math.floor((now-leaving)/26)>=12){leaving=-1;choose(0,now)}
- if(skin>=2&&!drag&&!picked&&idle>=30000&&now>=until){
+ if(pets[skin].idle.length&&!drag&&!picked&&idle>=30000&&now>=until){
    picked=true;const draw=Math.random();
-   if(draw<.8)choose(draw<.4?16:17,now);
+   const pool=pets[skin].idle;
+   if(draw<.8)choose(pool[Math.floor(draw*pool.length/.8)],now);
  }
  if(row<16&&now>=until){let r=drag?13:now-moved<120?(fast?2:1):idle>13000?6:idle>12000?5:idle>3600?3:0;if(r!==row)choose(r,now)}
- let f=Math.floor(Math.max(0,now-start)/ms[row])%12;
+ let f=Math.floor(Math.max(0,now-start)/speedOf(row))%12;
  const idx=row===15&&reverse?11-f:f;
  let w=cat.offsetWidth,W=field.clientWidth,H=field.clientHeight,X=x*W,Y=y*H;
  const at=path.track(now,X,Y,w,W,H,true,inside&&!drag&&!auto&&row<=2&&now>=until&&!$('#showTip').checked);
  flip=!auto&&at.mirrored;
- if(row===15&&skin===4){
+ const pulling=row===13&&pets[skin].tug;
+ if(pulling){
+   const k=slideFrame(now-start,false);
+   if(drag)flip=X<w*.9375?false:X>W-w*.9375?true:pullRight;
+   paint(cat,75+Math.floor(k/12),k%12,skin,flip);
+ }else if(row===15&&pets[skin].chase){
    const k=Math.floor(Math.max(0,now-start)/16)%48;
    paint(cat,67+Math.floor(k/12),k%12,skin,reverse);
  }else if(row>=16){
    const age=now-start,exit=leaving>=0;
-   const r=row+8+(exit?4:age<624?2:0);
-   const k=exit?skip+Math.floor((now-leaving)/26):age<624?Math.floor(age/52):Math.floor((age-624)/160)%12;
-   if(skin===4&&r===24)playTug(cat,age-624,flip);
+   const r=restRow(row,exit?4:age<624?2:0);
+   const k=exit?skip+Math.floor((now-leaving)/26):age<624?Math.floor(age/52):Math.floor((age-624)/speedOf(row))%12;
+   if(pets[skin].plush&&r===24)playTug(cat,age-624,flip);
    else paint(cat,r,k,skin,flip);
  }else if(!auto&&row<=2&&now>=until){
    const phase=at.phase;
    if(at.hunt>=0){
      paint(cat,62+Math.floor(at.hunt/12),at.hunt%12,skin,flip);
-     statusEl.textContent=names[18];
+     statusEl.textContent=actionName(18);
    }else{
      if(at.gait)paint(cat,at.row,phase%12,skin,flip);
      else paint(cat,0,row===0?f:0,skin,flip);
-     if(row===0||statusEl.textContent===names[18])statusEl.textContent=at.gait?'追上来':names[row];
+     if(row===0||statusEl.textContent===actionName(18))statusEl.textContent=at.gait?'追上来':actionName(row);
    }
  }else if(row===1||row===2){
-   const phase=Math.floor(Math.max(0,now-start)*4/ms[row])%48;
+   const phase=Math.floor(Math.max(0,now-start)*4/speedOf(row))%48;
    paint(cat,16+(row-1)*4+Math.floor(phase/12),phase%12,skin,flip);
  }else paint(cat,row,idx,skin,flip);
  let cx=auto?X-w*.5:at.left;
  let cy=auto?Y-w*.5:at.top;
+ if(pulling&&drag&&!$('#showTip').checked){
+   ball.style.visibility='hidden';field.style.cursor='grabbing';field.step=-1;
+   const u=Math.min(1,slideFrame(now-start,false)/11);
+   cx=X-w*(flip?120:8)/128;cy=Y-w*(pets[skin].tug_grip_y??(83+7*u*u*(3-2*u)))/128;
+ }else ball.style.visibility='';
  tip.style.visibility='hidden';
  field.classList.toggle('quiet',!!$('#showTip').checked);
  cat.style.transform='translate('+Math.round(Math.min(W-w+18,Math.max(-18,cx)))+'px,'+Math.round(Math.max(-10,Math.min(H-w+14,cy)))+'px)';
  }
  buttons.forEach(({r,b,cv,t},i)=>{let live=tab===1||t>=0&&now-t<cycle(r),other=!tab&&i===11;
- let f=live?Math.floor(Math.max(0,now-Math.max(t,0))/ms[r])%12:[3,2,2,2,3,2,5,5,2,8,2,0][i];
- if(r===15&&skin===4){
+ let f=live?Math.floor(Math.max(0,now-Math.max(t,0))/speedOf(r))%12:[3,2,2,2,3,2,5,5,2,8,2,0][i];
+ if(r===13&&pets[skin].tug){
+    const k=live?slideFrame(now-Math.max(0,t),true):20;
+    paint(cv,75+Math.floor(k/12),k%12,skin);
+ }else if(r===15&&pets[skin].chase){
     const k=live?Math.floor(Math.max(0,now-Math.max(t,0))/16)%48:38;
     paint(cv,67+Math.floor(k/12),k%12,skin);
  }else if(r===18){
     const k=Math.min(59,Math.floor((Math.max(0,t<0?now:now-t)%1650)/16));
     paint(cv,62+Math.floor(k/12),k%12,skin);
+ }else if(pets[skin].manual.includes(r)){
+    const dt=t<0?3540:Math.max(0,now-t);
+    const k=dt<1200?Math.floor(dt/100):dt<2760?12+Math.floor((dt-1200)/130):
+            dt<3540?24+Math.floor((dt-2760)/65):23;
+    paint(cv,restRow(r,2)+Math.floor(k/12),k%12,skin);
  }else if(r>=16){
-    const dt=t<0?(skin===4&&r===16?624+now%1920:700):Math.max(0,now-t);
+    const dt=t<0?(pets[skin].plush&&r===16?624+now%1920:700):Math.max(0,now-t);
     const phase=dt<624?2:dt>=2544&&dt<2856?4:0;
-    if(skin===4&&r===16&&phase===0)playTug(cv,dt-624);
-    else paint(cv,r+8+phase,phase===2?Math.floor(dt/52):phase===4?Math.floor((dt-2544)/26):Math.floor(Math.max(0,dt-624)/160)%12);
+    if(pets[skin].plush&&r===16&&phase===0)playTug(cv,dt-624);
+    else paint(cv,restRow(r,phase),phase===2?Math.floor(dt/52):phase===4?Math.floor((dt-2544)/26):Math.floor(Math.max(0,dt-624)/speedOf(r))%12);
  }else paint(cv,r,f,other?(skin+1)%sheets.length:skin);b.classList.toggle('active',!tab&&!other&&row===r)});
 }
 build();requestAnimationFrame(tick);

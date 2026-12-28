@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Mimo · 宠物包制作规范与检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#262b2c;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1060px,94%);margin:auto;padding:0 0 70px}
+header,nav,.lead,.brand,.faces,.pick{display:flex;align-items:center}
+header{justify-content:space-between;margin:23px 0}.brand{font-size:27px;font-weight:800;gap:10px}.brand img{width:37px}
+header span{color:#5d6e6c;font-size:14px}.lead{background:#183f3b;color:white;border-radius:26px;padding:36px 44px;justify-content:space-between;gap:22px}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.28;letter-spacing:1px;margin:0}
+.lead p{margin:10px 0 20px;color:#deeee6}.pick{gap:14px;flex-wrap:wrap}
+.pick span{font-size:13px;color:#c7ded6}button{font:inherit;font-weight:700;padding:10px 24px;border:0;border-radius:32px;cursor:pointer;background:#ffd183;color:#242623}
+button:hover{background:#ffe1aa}button:focus-visible,a:focus-visible{outline:3px solid #cf7721;outline-offset:4px}button:disabled{opacity:.7}
+.faces span{width:120px;aspect-ratio:1;margin-left:-8px;background-size:1200% 100%;background-position:left top}.faces span:nth-child(2){width:142px;margin-top:-18px}
+aside{margin-top:16px;padding:15px 25px;background:#e0efe7;border-radius:18px;overflow-wrap:anywhere;max-height:360px;overflow:auto}aside[data-state="bad"]{background:#ffe6db;color:#78290b}
+aside ul{margin:6px 0;padding-left:22px}nav{gap:9px;flex-wrap:wrap;margin:22px 0}a{color:#285952;text-decoration:none;padding:6px 16px;border-radius:20px;background:#e5ebe6;font-size:14px;font-weight:650}a:hover{background:#d1e4da}
+article{background:white;border:1px solid #e4e6de;padding:20px 40px 36px;border-radius:23px}
+h2{font-size:22px;margin:38px 0 14px;padding-top:26px;border-top:1px solid #ebede7;color:#1d4d46;scroll-margin:16px}
+p{margin:15px 0}code{font: .94em ui-monospace,Consolas,monospace;background:#f1f3ee;padding:3px 6px;border-radius:6px}
+table{width:100%;font-size:15px;border-collapse:collapse;overflow-wrap:anywhere;margin:16px 0}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #e2e6df}th{background:#edf3ee;color:#284f48}td:first-child{color:#21594f;font-weight:600;min-width:105px}
+footer{margin-top:22px;text-align:center;font-size:14px;color:#586764}
+@media(max-width:875px){.faces{display:none}.lead,article{padding:24px}article{font-size:15px}td,th{padding:7px;font-size:14px}}
+@media print{nav,.lead,.faces,aside{display:none}article{padding:0;border:none}h2,tr{break-inside:avoid}h2{break-after:avoid}body{background:white}}
+</style>
+<main id="top">
+<header><div class="brand"><img src="@AVATAR@" alt="">Mimo</div><span>创作者工具　／　宠物包 v1</span></header>
+<section class="lead">
+<div><h1>宠物包制作规范与检查</h1><p>选择一只宠物的文件夹，检查清单、动作图、图标和指针。</p>
+<div class="pick"><button type="button" id="choose">选择宠物文件夹</button><span>在本机检查，文件不会上传</span>
+<input type="file" id="folder" webkitdirectory multiple hidden></div></div>
+<div class="faces">@FACES@</div></section>
+<aside id="status" hidden role="status" aria-live="polite"></aside>
+<nav>@NAV@</nav>
+<article>@RULES@</article>
+<footer><a href="#top">回到顶部 ↑</a>　Mimo 桌面版 1.7.0　·　Windows / macOS</footer>
+</main>
+<script src="pet-check.js"></script>
+<script>
+const choose=document.getElementById('choose'), folder=document.getElementById('folder'), report=document.getElementById('status');
+choose.onclick=()=>{folder.value='';folder.click();};
+folder.onchange=async()=>{
+  if(!folder.files.length)return;
+  choose.disabled=true;
+  report.hidden=false;
+  report.dataset.state='busy';
+  report.textContent='正在读取宠物素材…';
+  try{
+    const files=new Map();
+    for(const file of folder.files){
+      const path=file.webkitRelativePath;
+      files.set(path.slice(path.indexOf('/')+1),file);
+    }
+    const result=await MimoPack.check(files,folder.files[0].webkitRelativePath.split('/')[0]);
+    const bad=result.errors.length;
+    report.dataset.state=bad?'bad':'ok';
+    report.textContent=bad?'发现 '+bad+' 处问题，修改后请重新选择文件夹。':
+      '结构检查通过　·　'+result.name+'　·　'+result.count+' 个必需文件齐全。接下来请在桌面版试播动作。';
+    if(bad||result.warnings.length){
+      const list=report.appendChild(document.createElement('ul'));
+      for(const msg of result.errors.concat(result.warnings))list.appendChild(document.createElement('li')).textContent=msg;
+    }
+  }catch(error){report.dataset.state='bad';report.textContent='未完成检查，请重新选择文件夹。'+error.message;}
+  finally{choose.disabled=false;report.scrollTop=0;}
+};
+</script>
+</html>

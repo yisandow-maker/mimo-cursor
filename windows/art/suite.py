@@ -112,4 +112,7 @@ def build(dog=False):
         gif.append(page)
     gif[0].save(work/(name+'-gallery.png' if dog else 'gallery.png'))
     gif[0].save(out/'预览'/('Mimo-'+name+'.gif'),save_all=True,append_images=gif[1:],duration=50,loop=0,disposal=1)
-if __name__=='__main__':build('--dog' in sys.argv)
+if __name__=='__main__':
+    fetch.bunny(320,-18,.4).save(work/'plush.png')
+    build()
+    build(dog=True)

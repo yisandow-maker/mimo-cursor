@@ -1,0 +1,8 @@
+{
+  "name": "扒拉猫抓板",
+  "exit": "收起爪子",
+  "order": 60,
+  "kind": "idle",
+  "loop_ms": 80,
+  "cover_ms": 624
+}

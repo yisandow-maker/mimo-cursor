@@ -1,0 +1,8 @@
+{
+  "name": "蹲盆里",
+  "exit": "跳出盆子",
+  "order": 20,
+  "kind": "idle",
+  "loop_ms": 160,
+  "cover_ms": 1350
+}

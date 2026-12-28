@@ -1,0 +1,8 @@
+{
+  "name": "板鸭趴",
+  "exit": "收起后脚",
+  "order": 30,
+  "kind": "idle",
+  "loop_ms": 160,
+  "cover_ms": 1350
+}

@@ -11,9 +11,15 @@ def radius(im,origin):
     return min(pts)
 report=[]
 def rnd(v):return int(v+.5)
-for filename,color in [('black','ink'),('orange','ginger'),('ragdoll','ragdoll')]:
-    atlas=Image.open(work/('paw-'+filename+'.png'))
-    orig=Image.open(work/(color+'-smooth.png'))
+import json
+pets = json.loads((work/'catalog.json').read_text(encoding='utf8'))['pets']
+for index,pet in enumerate(pets):
+    filename=pet['id']
+    atlas=Image.open(work/f'paw-{index}.png')
+    orig=Image.open(work/f'body-{index}.png')
+    for i in range(240):
+        b=frame(atlas,i).getchannel('A').point(lambda a:255 if a>120 else 0).getbbox()
+        assert min(b[0],b[1],128-b[2],128-b[3])>0,(filename,i,b)
     old=radius(frame(orig,36).resize((68,68)),(23,12))
     new=radius(frame(atlas,0).resize((68,68)),(-4,-13))
     assert new<old*.65
@@ -30,13 +36,10 @@ for filename,color in [('black','ink'),('orange','ginger'),('ragdoll','ragdoll')
                     for mirror in (0,1):
                         anchor=n-1-rnd(111*n/128) if mirror else ix
                         X=anchor+(rnd(3*edge/32) if mirror else -rnd(5*edge/32))
-                        Y=iy+(1 if bottom else -1)*max(rnd(10*edge/32),rnd(n*.095))
+                        Y=iy+(1 if bottom else -1)*max(rnd(10*edge/32),rnd(n*pet['clearance']/1000))
                         contact=Y+(-1 if bottom else 1)*rnd(10*edge/32)
                         assert pic.getpixel((anchor,contact))[3]>=180,(filename,bottom,k,n,edge,mirror,'missed tip')
                         if 0<=X<n and 0<=Y<n:assert pic.getpixel((X,Y))[3]<80,(filename,bottom,k,n,edge,mirror)
-    for i in range(240):
-        b=frame(atlas,i).getchannel('A').point(lambda a:255 if a>120 else 0).getbbox()
-        assert min(b[0],b[1],128-b[2],128-b[3])>0,(filename,i,b)
-report.append('1296 pose / scale / orientation contact checks and 720 sprite bounds passed.')
+report.append(f'{432*len(pets)} contact checks and {240*len(pets)} paw bounds passed.')
 print('\n'.join(report))
 (work.parents[1]/'_control'/'paw-check.txt').write_text('\n'.join(report),encoding='utf8')

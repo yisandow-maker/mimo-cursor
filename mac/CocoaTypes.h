@@ -7,7 +7,18 @@ extern void NSRectFillUsingOperation(NSRect rect,NSUInteger op);
 static inline NSRect NSMakeRect(double x,double y,double w,double h){return (NSRect){{x,y},{w,h}};}
 static inline NSPoint NSMakePoint(double x,double y){return (NSPoint){x,y};}
 @class NSMenu,NSImage,NSMenuItem,NSStatusItem,NSTimer,NSScreen,NSStatusBarButton,NSNotification;
+@class NSString,NSWindow;
+@interface NSDictionary:NSObject
++(instancetype)dictionaryWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count;
+@end
+extern NSString * const NSFontAttributeName,* const NSForegroundColorAttributeName;
+@interface NSFont:NSObject
++(NSFont*)systemFontOfSize:(double)size;
++(NSFont*)boldSystemFontOfSize:(double)size;
+@end
 @interface NSString:NSObject
+-(NSSize)sizeWithAttributes:(NSDictionary*)attrs;
+-(void)drawAtPoint:(NSPoint)p withAttributes:(NSDictionary*)attrs;
 -(NSString*)stringByAppendingPathComponent:(NSString*)path;
 @end
 @interface NSArray:NSObject
@@ -35,6 +46,7 @@ extern NSString * const NSRunLoopCommonModes;
 +(NSTimer*)timerWithTimeInterval:(double)t target:(id)o selector:(SEL)s userInfo:(id)i repeats:(BOOL)b;
 @end
 @interface NSApplication:NSObject
+-(void)activateIgnoringOtherApps:(BOOL)flag;
 +(NSApplication*)sharedApplication;
 -(void)setDelegate:(id)d;
 -(BOOL)setActivationPolicy:(NSInteger)p;
@@ -42,6 +54,8 @@ extern NSString * const NSRunLoopCommonModes;
 -(void)terminate:(id)sender;
 @end
 @interface NSColor:NSObject
++(NSColor*)colorWithSRGBRed:(double)r green:(double)g blue:(double)b alpha:(double)a;
+-(void)setFill;
 +(NSColor*)clearColor;
 @end
 @interface NSImage:NSObject
@@ -52,6 +66,8 @@ extern NSString * const NSRunLoopCommonModes;
 -(void)drawInRect:(NSRect)dest fromRect:(NSRect)source operation:(NSUInteger)op fraction:(double)opacity;
 @end
 @interface NSEvent:NSObject
+-(NSPoint)locationInWindow;
+-(unsigned short)keyCode;
 +(NSPoint)mouseLocation;
 +(NSUInteger)pressedMouseButtons;
 +(id)addGlobalMonitorForEventsMatchingMask:(NSUInteger)mask handler:(void (^)(NSEvent*))handler;
@@ -81,10 +97,37 @@ extern NSString * const NSRunLoopCommonModes;
 -(void)concat;
 @end
 @interface NSView:NSObject
+-(NSWindow*)window;
+-(BOOL)needsToDrawRect:(NSRect)r;
+-(void)setNeedsDisplayInRect:(NSRect)r;
 -(instancetype)initWithFrame:(NSRect)r;
 -(void)setNeedsDisplay:(BOOL)v;
 @end
-@interface NSPanel:NSObject
+@interface NSBezierPath:NSObject
++(instancetype)bezierPathWithRoundedRect:(NSRect)r xRadius:(double)x yRadius:(double)y;
++(instancetype)bezierPathWithOvalInRect:(NSRect)r;
+-(void)addClip;
+-(void)fill;
+@end
+@interface NSWindow:NSObject
++(NSInteger)windowNumberAtPoint:(NSPoint)p belowWindowWithWindowNumber:(NSInteger)n;
+-(NSInteger)windowNumber;
+-(NSPoint)mouseLocationOutsideOfEventStream;
+-(instancetype)initWithContentRect:(NSRect)r styleMask:(NSUInteger)s backing:(NSUInteger)b defer:(BOOL)d;
+-(void)setTitle:(NSString*)title;
+-(void)setContentView:(NSView*)v;
+-(void)setReleasedWhenClosed:(BOOL)value;
+-(void)center;
+-(void)makeKeyAndOrderFront:(id)sender;
+-(BOOL)makeFirstResponder:(id)view;
+-(BOOL)isKeyWindow;
+-(BOOL)isVisible;
+-(BOOL)isMiniaturized;
+-(void)deminiaturize:(id)sender;
+-(void)performClose:(id)sender;
+-(NSRect)frame;
+@end
+@interface NSPanel:NSWindow
 -(instancetype)initWithContentRect:(NSRect)r styleMask:(NSUInteger)style backing:(NSUInteger)b defer:(BOOL)d;
 -(void)setOpaque:(BOOL)v;
 -(void)setBackgroundColor:(NSColor*)c;
@@ -106,6 +149,7 @@ extern NSString * const NSRunLoopCommonModes;
 -(void)setAutoenablesItems:(BOOL)b;
 @end
 @interface NSMenuItem:NSObject
+-(NSString*)title;
 +(NSMenuItem*)separatorItem;
 -(void)setTitle:(NSString*)s;
 -(void)setHidden:(BOOL)b;
@@ -126,4 +170,57 @@ extern NSString * const NSRunLoopCommonModes;
 -(void)setImage:(NSImage*)img;
 -(void)setTitle:(NSString*)s;
 -(void)setToolTip:(NSString*)s;
+@end
+
+// Foundation APIs used by the live, data-only pet library.
+@class NSData,NSError,NSURL;
+@interface NSString (Library)
++(instancetype)stringWithFormat:(NSString*)format,...;
+-(NSUInteger)length;
+-(const char*)UTF8String;
+-(const char*)fileSystemRepresentation;
+-(BOOL)isEqualToString:(NSString*)s;
+-(NSInteger)compare:(NSString*)s;
+-(BOOL)hasPrefix:(NSString*)prefix;
+@end
+@interface NSArray (Library)
+-(NSArray*)sortedArrayUsingSelector:(SEL)selector;
+@end
+@interface NSDictionary (Library)
+-(id)objectForKey:(id)key;
+@end
+@interface NSNumber:NSObject
+-(int)intValue;
+-(double)doubleValue;
+@end
+@interface NSData:NSObject
++(instancetype)dataWithContentsOfFile:(NSString*)path;
+-(NSUInteger)length;
+-(const void*)bytes;
+@end
+@interface NSJSONSerialization:NSObject
++(id)JSONObjectWithData:(NSData*)data options:(NSUInteger)options error:(NSError**)error;
+@end
+@interface NSFileManager:NSObject
++(instancetype)defaultManager;
+-(BOOL)createFileAtPath:(NSString*)path contents:(NSData*)data attributes:(NSDictionary*)a;
+-(BOOL)fileExistsAtPath:(NSString*)path;
+-(BOOL)createDirectoryAtPath:(NSString*)path withIntermediateDirectories:(BOOL)b attributes:(NSDictionary*)a error:(NSError**)e;
+-(BOOL)copyItemAtPath:(NSString*)a toPath:(NSString*)b error:(NSError**)e;
+-(BOOL)moveItemAtPath:(NSString*)a toPath:(NSString*)b error:(NSError**)e;
+-(NSArray*)contentsOfDirectoryAtPath:(NSString*)path error:(NSError**)error;
+@end
+extern NSString *NSHomeDirectory(void);
+@interface NSURL:NSObject
++(instancetype)fileURLWithPath:(NSString*)path;
+@end
+@interface NSWorkspace (Library)
+-(BOOL)openURL:(NSURL*)url;
+@end
+@interface NSImage (Library)
+-(instancetype)initWithData:(NSData*)data;
+-(BOOL)isValid;
+@end
+@interface NSMenuItem (Library)
+-(void)setEnabled:(BOOL)value;
 @end

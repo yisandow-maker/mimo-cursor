@@ -62,9 +62,21 @@ sealed class Ear:IDisposable {
         return items;
     }
     int style=-1;
+    bool gripping;
+    // The system cursor always covers the overlay. During a pull leave only
+    // the small hotspot marker and let the muzzle sprite own the entire toy.
+    public bool GripMarker(bool on){
+        if(gripping==on)return true;
+        if(!Applied||(style!=5&&style!=6))return false;
+        IntPtr h=on?Make(2):Wand(WandSize,style==6?"Plush.cur":names[0],true);
+        if(h==IntPtr.Zero||!Swap(h,0))return false;
+        gripping=on;
+        return true;
+    }
     readonly bool simulate;
     int swaps;
     public bool Applied{get{return saved[0]!=IntPtr.Zero;}}
+    internal bool MatchesProfile(int profile){return Applied&&style==profile&&!gripping;}
     public Ear(bool dryRun){simulate=dryRun;}
 
     static void Free(IconData data){
@@ -165,11 +177,11 @@ sealed class Ear:IDisposable {
                 if(i==0){Restore();return false;}
                 Partial=true;
             }
-            style=which;return true;
+            style=which;gripping=false;return true;
         }finally{foreach(var h in handles)if(h!=IntPtr.Zero)DestroyCursor(h);}
     }
     public void Restore(){
-        bool reload=false;style=-1;
+        bool reload=false;style=-1;gripping=false;
         for(int i=roles.Length-1;i>=0;i--){
             IntPtr back=System.Threading.Interlocked.Exchange(ref saved[i],IntPtr.Zero);
             if(back==IntPtr.Zero)continue;
@@ -192,7 +204,7 @@ sealed class Ear:IDisposable {
                 int edge=col==3?48:32;
                 Point q=new Point(150*col+23,112*(i/4)+33);
                 Point pos=new Trail().Track(0,q,new Rectangle(0,0,1200,900),n,edge,col<2);
-                int skin=i/4;
+                int skin=i/4%Catalog.Size;
                 g.DrawImage(cats[skin],new Rectangle(pos.X,pos.Y,n,n),f*128,row*128,128,128,GraphicsUnit.Pixel);
                 IntPtr h=Wand(edge,new[]{"Wand.ani","Wand.ani","Text.cur","Link.ani"}[col]);IconData d;
                 if(!GetIconInfo(h,out d))throw new Win32Exception();
@@ -204,17 +216,9 @@ sealed class Ear:IDisposable {
             b.Save(path,ImageFormat.Png);
         }
     }
-    static readonly byte[] ears=ReadAnchors();
-    static byte[] ReadAnchors(){
-        using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("ears.bin"))
-        using(var r=new BinaryReader(s)){
-            var a=r.ReadBytes(1536);
-            if(a.Length!=1536)throw new InvalidDataException();
-            return a;
-        }
-    }
     public static Point Anchor(int r,int f,bool flip,int n,int skin=0){
-        int i=(r*12+f)*2+(skin>=2?(skin-1)*384:0);
+        var ears=Catalog.pets[skin].ears;
+        int i=(r*12+f)*2;
         int x=flip?127-ears[i]:ears[i];
         return new Point((int)((x+.5)*n/128),(int)((ears[i+1]+.5)*n/128));
     }
@@ -293,8 +297,16 @@ sealed class Ear:IDisposable {
             a.Restore();if(a.Applied||a.swaps!=91||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
             if(!a.Apply(5)||a.Partial||!a.Apply(6)||a.Partial||!a.Apply(3))throw new InvalidOperationException("Fetch");
             a.Restore();if(a.Applied||a.swaps!=159||a.Partial)throw new InvalidOperationException("restore "+a.swaps);
+            foreach(int profile in new[]{5,6}){
+                if(!a.Apply(profile))throw new InvalidOperationException("Dog cursor");
+                int before=a.swaps;
+                if(!a.GripMarker(true)||!a.GripMarker(true)||!a.GripMarker(false)||!a.GripMarker(false)
+                   ||a.swaps!=before+2||!a.GripMarker(true))throw new InvalidOperationException("Drag marker");
+                a.Restore();
+                if(a.gripping||a.Applied||a.swaps!=before+20)throw new InvalidOperationException("Drag restore");
+            }
         }
-        for(int skin=0;skin<5;skin++)for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
+        for(int skin=0;skin<Catalog.Size;skin++)for(int i=0;i<192;i++)foreach(int n in new int[]{52,68,84,104,128,160}){
             var p=Anchor(i/12,i%12,false,n,skin);var q=Anchor(i/12,i%12,true,n,skin);
             if(Math.Abs(p.X+q.X-n)>1||p.Y!=q.Y||p.Y<1||p.Y>=n)throw new InvalidDataException();
         }

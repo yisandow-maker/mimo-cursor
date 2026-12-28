@@ -35,14 +35,3 @@ resize(edge,32).save(work/'wand32.png')
 file=out/'指针'/'Wand.cur'
 file.write_bytes(cur(edge,20,20,solid=True))
 check([(file,20,20)])
-from draw import pose
-# Re-evaluate the legs, spine, head and tail at quarter-frame intervals.
-for g,name in enumerate(['ink','ginger']):
-    sheet=Image.new('RGBA',(1536,3072))
-    sheet.paste(sheets[g])
-    for r in (1,2):
-        for phase in range(48):
-            frame=pose(r,phase/4,g)
-            assert frame.getchannel('A').getbbox()
-            sheet.paste(frame,(128*(phase%12),128*(16+(r-1)*4+phase//12)))
-    sheet.save(work/(name+'-smooth.png'))

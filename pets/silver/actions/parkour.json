@@ -1,0 +1,8 @@
+{
+  "name": "空翻跑酷",
+  "exit": "收步站稳",
+  "order": 20,
+  "kind": "prank",
+  "loop_ms": 65,
+  "cover_ms": 3050
+}
